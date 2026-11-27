@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "relative-perspectives"
+version = "1.0.0"
+description = "Exact Z/Q engine for multi-view tables, discrete codes, networks, periodic tomography, timing control, sightlines, spectral poles, and flat-view geometry"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+dependencies = []
+
+[project.scripts]
+rp = "relative_perspectives:cli_main"
+prct = "relative_perspectives:cli_main"
+
+[tool.setuptools]
+py-modules = ["PRCT_TOOL_a1"]
+packages = ["relative_perspectives"]
