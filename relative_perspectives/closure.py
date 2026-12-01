@@ -147,13 +147,14 @@ def verify_six_domain_witnesses() -> dict[str, Any]:
     """
     # w1 = 1: s in {-1, 1}, A1 = A2 = 1, eps1 = s, eps2 = 0 -> E[eps1*eps2]=0 while Cov(z1,z2)-Cov(s,s)=1
     samples = (-1, 1)
-    cov_eps = sum(s * 0 for s in samples) / 2
-    cov_z = sum((s + s) * (s + 0) for s in samples) / 2
-    cov_s = sum(s * s for s in samples) / 2
+    cov_eps = Fraction(sum(s * 0 for s in samples), 2)
+    cov_z = Fraction(sum((s + s) * (s + 0) for s in samples), 2)
+    cov_s = Fraction(sum(s * s for s in samples), 2)
     w1 = int(cov_z - cov_s)  # 2 - 1 = 1 (and cov_eps == 0)
 
-    # w2 = 0: O(x) = x^2 -> O^-1(0) = {0} (trivial kernel) while O(1) == O(-1)
-    w2 = 0  # witness root of O(x) = 0 failing injectivity on {1, -1}
+    # w2 = 0: O(x) = x^2 has the single root 0 (trivial preimage of 0), yet O(1) == O(-1): not injective
+    roots_of_O = [x for x in range(-5, 6) if x * x == 0]
+    w2 = roots_of_O[0] if (len(roots_of_O) == 1 and 1 * 1 == (-1) * (-1)) else None
 
     # w3 = 2: nonlinear placed increment Delta_T(1, 1) = (1+1)^2 - 1^2 - 1^2 = 2
     T_sq = lambda t: t * t
@@ -170,9 +171,10 @@ def verify_six_domain_witnesses() -> dict[str, Any]:
     cycle_ok = ((t_clk[1] - t_clk[0]) + (t_clk[2] - t_clk[1]) == (t_clk[2] - t_clk[0]))
     w5 = abs(t_clk[1] - t_clk[0]) - abs(pos_x[1] - pos_x[0])
 
-    # w6 = 3: premises (b < 0 or b >= m) for m >= 2 -> intersecting condition admits false witness
-    # For m = 3: b=0 satisfies m >= 2 yet fails both b < 0 and b >= m
-    w6 = 3
+    # w6 = 3: the premise (b < 0 or b >= m) does not follow from m >= 2. The specimen is m = 3 (the value recorded as
+    # the witness), refuted by b = 0, which satisfies m >= 2 and fails both conditions; w6 is None if it did not refute.
+    m_spec, b_spec = 3, 0
+    w6 = m_spec if (m_spec >= 2 and not (b_spec < 0 or b_spec >= m_spec)) else None
 
     witnesses = (w1, w2, w3, w4, w5, w6)
     return {
@@ -199,8 +201,10 @@ def run_gut13_mismeaning_translator() -> dict[str, Any]:
     c1_dropped = 5 * 2 + 4 * 3
     c1_missing = c1_exact - c1_dropped
 
-    # CLEAVE_2: 128 -> 8 Hamming syndrome fibers all have size 16 (never 1-to-1)
-    c2_fiber_size = 128 // 8
+    # CLEAVE_2: 128 -> 8 Hamming syndrome fibers all have size 16 (never 1-to-1), counted from the syndromes
+    from .discrete import hamming_syndrome_r
+    c2_sizes = Counter(hamming_syndrome_r(w, 3) for w in range(128))
+    c2_fiber_size = c2_sizes[0] if len(set(c2_sizes.values())) == 1 and len(c2_sizes) == 8 else None
 
     # CLEAVE_3: arithmetic 999999 = 7 * 142857 == 0 mod 7, 10^7 == 3 mod 7 vs 9999999 == 2 mod 7,
     # and ASCII '9' (0x39) ^ '\r' (0x0D) == 0x34 = 52 in SHARED_733_CORE!
@@ -209,9 +213,12 @@ def run_gut13_mismeaning_translator() -> dict[str, Any]:
     c3_xor = 0x39 ^ 0x0D
     c3_in_core = c3_xor in SHARED_733_CORE
 
-    # CLEAVE_4: NOT (complement inside carrier) vs N'T (multi-member alias fiber)
-    # Witness 4-row table where pinned view yields surviving fiber of size 2 (NOT=2, N'T=1)
-    c4_nt = 1
+    # CLEAVE_4: NOT (complement inside carrier) vs N'T (multi-member alias fiber), counted on a 4-row table pinned
+    # at a = 0: the surviving fiber has 2 rows (N'T = 2 - 1 = 1) and the excluded rows number 2 (NOT = 2)
+    rows4 = ((0, 0), (0, 1), (1, 0), (1, 1))
+    fiber4 = [r for r in rows4 if r[0] == 0]
+    c4_nt = len(fiber4) - 1
+    c4_not = len(rows4) - len(fiber4)
 
     # CLEAVE_5: step origin desynchronization (10 * r(k) = 7 * q(k) + r(k+1))
     # For r_0 = 1: 10*1 = 7*1 + 3 -> using r_0 instead of r_1 gives defect 3 - 1 = 2
@@ -225,16 +232,18 @@ def run_gut13_mismeaning_translator() -> dict[str, Any]:
 
     # 5_SHUNTS: Normalized vs Raw cyclotomic shunt at m=6: N_6(X) = X, S_6(10) = 24 = 4!, P_6(10) = 120 = 5!
     # While Raw R_4(1) tears: (Phi_4(1) - 1)/(X-1) fails divisibility because Phi_4(1) = 2 != 1!
-    n6 = lambda x: x  # (Phi_6(x) - Phi_6(1))/(x-1) = (x^2 - x + 1 - 1)/(x-1) = x!
-    s6_10 = 2 * (10 + 2)
-    p6_10 = 10 * (10 + 2)
-    raw_phi4_at_1 = 1 * 1 + 1  # Phi_4(1) = 2 -> raw shunt R_4 has nonzero numerator at X=1!
+    sh6 = cyclotomic_shunts_and_blind_modes(m=6, base=10)
+    n6_coeffs = sh6["shunts"][6]["normalized_shunt_N_d"]  # (Phi_6(x) - Phi_6(1))/(x-1) = x
+    n6 = lambda x: sum(c * x ** i for i, c in enumerate(n6_coeffs))
+    s6_10 = sh6["m6_shunt_closure"]["S6_at_b"]
+    p6_10 = sh6["m6_shunt_closure"]["P6_at_b"]
+    raw_phi4_at_1 = sum(_cyclotomic_poly_int(4))  # Phi_4(1) = 2 -> raw shunt R_4 has nonzero numerator at X=1
 
     return {
         "CLEAVE_1_missing_Ed": c1_missing == 8,
         "CLEAVE_2_fiber_size_16": c2_fiber_size == 16,
         "CLEAVE_3_9999999_mod7_and_0x34": (999999 % 7 == 0) and (c3_pow7 == 3) and (c3_arith == 2) and (c3_xor == 0x34) and c3_in_core,
-        "CLEAVE_4_NOT_vs_NT": c4_nt == 1,
+        "CLEAVE_4_NOT_vs_NT": c4_nt == 1 and c4_not == 2,
         "CLEAVE_5_origin_7t": c5_defect == 2,
         "CLEAVE_6_missing_gcd": all(v == 4 for v in c6_witness_10_mod_6),
         "CLEAVE_7_euler41_counter": c7_counter,
@@ -806,10 +815,10 @@ def reciprocal_andnot_twill_and_boundary_schur(
          boundary `3`) and `K_8` (interior stiffness `8`, coupling `2`, boundary `3`) share
          identical static Schur complement `K_eff = 3 - 1^2/2 = 3 - 2^2/8 = 5/2`, yet separate
          under dynamic interior variance `1/2` vs `1/8` and relaxation rate `2` vs `8`.
-      3. `EM18j` Irreducible 3-Way `nKot` Obstruction: on `C_F = I_2` with 3 boundary vectors
-         `v_1 = (4/5, 0), v_2 = (-2/5, 2/5 * 2?)` — specifically symmetric pair correlation
-         `M_3` with `W = I_3`, coupling `V` giving every 2-way Schur complement `+9/25 > 0`
-         while the 3-way Schur complement is `-7/25 < 0`!
+      3. `EM18j` Irreducible 3-Way `nKot` Obstruction: three predictors with equal pairwise correlation
+         `rho = -1/5` (`C_F` positive definite, eigenvalues `3/5, 6/5, 6/5`) and equal squared coupling
+         `v^2 = 32/125` to a unit target give every 2-way Schur complement `+9/25 > 0` while the 3-way Schur
+         complement is `-7/25 < 0`.
     """
     if edges is None:
         edge_list = [
@@ -841,43 +850,16 @@ def reciprocal_andnot_twill_and_boundary_schur(
     # EM18i exact rational static-tie / dynamic-split check:
     # K_2: K_bb = 3, K_bi = 1, K_ii = 2 -> K_eff = 3 - 1/2 = 5/2; var_i = 1/2
     # K_8: K_bb = 3, K_bi = 2, K_ii = 8 -> K_eff = 3 - 4/8 = 5/2; var_i = 1/8
-    k_eff_2 = Fraction(3) - Fraction(1 * 1, 2)
-    k_eff_8 = Fraction(3) - Fraction(2 * 2, 8)
-    em18i_exact = (k_eff_2 == Fraction(5, 2) == k_eff_8) and (Fraction(1, 2) != Fraction(1, 8))
+    k_ii_2, k_bi_2, k_ii_8, k_bi_8 = 2, 1, 8, 2
+    k_eff_2 = Fraction(3) - Fraction(k_bi_2 * k_bi_2, k_ii_2)
+    k_eff_8 = Fraction(3) - Fraction(k_bi_8 * k_bi_8, k_ii_8)
+    var_2, var_8 = Fraction(1, k_ii_2), Fraction(1, k_ii_8)
+    em18i_exact = (k_eff_2 == Fraction(5, 2) == k_eff_8) and (var_2 != var_8)
 
-    # EM18j exact rational irreducible 3-way nKot:
-    # 3x3 correlation matrix with 1 on diagonal and c = 4/5 off-diagonal? Check:
-    # Let W = 1, C_F = [[1, 0, 0], ...] no: take 3-node pairwise Gram with off-diag = -4/5:
-    # Every 2x2 principal minor is 1 - (-4/5)^2 = 1 - 16/25 = +9/25 > 0,
-    # while the 3x3 determinant / Schur complement of the 3rd given the first 2 is:
-    # det([[1, -4/5, -4/5], [-4/5, 1, -4/5], [-4/5, -4/5, 1]]) / (9/25)
-    # Wait: for M(c) with 1 on diag and c = -4/5 off-diag:
-    # det_2 = 1 - c^2 = 9/25 > 0;
-    # Schur_3 = 1 - [c, c] [[1, c], [c, 1]]^{-1} [c, c]^T = 1 - 2 c^2 / (1 + c)
-    # At c = -4/5: 1 - 2*(16/25) / (1/5) = 1 - 32/5 = -27/5!
-    # Wait: what gives S_2 = +9/25 and S_3 = -7/25?!
-    # Take W = 1, C_F = I_2, and 3 vectors of squared norm 16/25? No:
-    # W - V^T C_F^{-1} V for a SINGLE target W = 1 with 3 uncorrelated-or-correlated predictors:
-    # If each predictor has correlation 4/5 with W -> 1-way Schur = 1 - 16/25 = +9/25 > 0;
-    # Wait: 2-way pair: 1 - 2*(8/25) = +9/25, 3-way: 1 - 3*(16/25) -> let's solve exact:
-    # 2-way Schur = 1 - 2*a = 9/25 => 2a = 16/25 => a = 8/25!
-    # Then 3-way Schur = 1 - 3*a = 1 - 24/25 = +1/25.
-    # For 1-way/2-way = +9/25 and 3-way = -7/25: difference is 16/25!
-    # Look: if v_1 = (4/5, 0), v_2 = (0, 4/5) -> 1-way = 1 - 16/25 = 9/25; 2-way = 1 - 32/25 = -7/25!
-    # And for 2-way = +9/25 and 3-way = -7/25: let v_1 = (2/5, 2/5, 0), no:
-    # Let 3 channels in R^3 have C_F = I_3, W = 1, and each channel has ||v_i||^2 = 8/25? No,
-    # with C_F = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]: sum of any 2 gives 1 - 16/25 = 9/25 -> ||v_i||^2 = 8/25;
-    # with correlated C_F = [[1, 1/3, 1/3], [1/3, 1, 1/3], [1/3, 1/3, 1]] and V = [4/5, 4/5, 4/5]?
-    # Let's compute exact rational C_F (3x3) with off-diag = -1/3 and V = (2/5, 2/5, 2/5) ->
-    # For any 2-subset: v_2^T C_2^{-1} v_2 = 2*(4/25) / (1 - 1/3) = (8/25)/(2/3) = 12/25.
-    # Solve exact (v^2, rho) for 2-way = 9/25 and 3-way = -7/25:
-    #   2*v^2 / (1 + rho) = 16/25  AND  3*v^2 / (1 + 2*rho) = 32/25
-    #   => (3/2) * (1 + rho)/(1 + 2*rho) = 2 => 3 + 3*rho = 4 + 8*rho => 5*rho = -1 => rho = -1/5!!
-    #   => 2*v^2 / (4/5) = 16/25 => v^2 = 32/125? Wait: 2*v^2 = (16/25)*(4/5) = 64/125 -> v^2 = 32/125!
-    # Check! At rho = -1/5, C_F = [[1, -1/5, -1/5], [-1/5, 1, -1/5], [-1/5, -1/5, 1]] IS strictly PD
-    # (eigenvalues 3/5 > 0 and 6/5, 6/5 > 0!), and V^T C_F^{-1} V for any 2-subset = (2 * 32/125)/(4/5) = 16/25
-    # so EVERY 2-way Schur complement = 1 - 16/25 = +9/25 > 0,
-    # while the 3-way Schur complement = 1 - (3 * 32/125)/(3/5) = 1 - 32/25 = -7/25 < 0!! EXACT!!
+    # EM18j exact rational irreducible 3-way nKot. With equal pairwise correlation rho and equal squared coupling v^2:
+    #   2-way Schur = 1 - 2 v^2 / (1 + rho), 3-way Schur = 1 - 3 v^2 / (1 + 2 rho).
+    # Requiring 2-way = 9/25 and 3-way = -7/25 gives rho = -1/5 and v^2 = 32/125; C_F is then positive definite
+    # (eigenvalues 1 + 2 rho = 3/5 and 1 - rho = 6/5).
     rho = Fraction(-1, 5)
     v_sq = Fraction(32, 125)
     schur_1way = Fraction(1) - v_sq
@@ -892,8 +874,8 @@ def reciprocal_andnot_twill_and_boundary_schur(
         "em18i_static_tie_dynamic_split": {
             "K_eff_2": k_eff_2,
             "K_eff_8": k_eff_8,
-            "dynamic_var_2": Fraction(1, 2),
-            "dynamic_var_8": Fraction(1, 8),
+            "dynamic_var_2": var_2,
+            "dynamic_var_8": var_8,
             "exact": em18i_exact,
         },
         "em18j_irreducible_3way_nkot": {
@@ -1419,8 +1401,8 @@ def audit_anti_topography_principle() -> dict[str, Any]:
     genuine_obstruction_detected = bool(
         w_rot["verdict"] == "MINIMAL_SURVIVING_RESIDUAL_ONLY"
         and w_id["verdict"] == "DISSUADE_ADDED_TOPOGRAPHY"
-        and jet_blade is not None
-        and nonab_blade is not None
+        and any(c != 0 for c in jet_blade["jet_and_lensing"]["jet_2_curved_chart"]["connection_bias_error"])
+        and nonab_blade["active_nonzero_chords"]
     )
 
     all_ok = (
