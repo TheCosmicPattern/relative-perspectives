@@ -1,3 +1,4 @@
+"""Unified PRCT core: PRCTCarrier, 21-blade PRCTSwissMultitool, PRCTWhole, ObservationPacket, and analyze()."""
 from __future__ import annotations
 
 import argparse
@@ -16,8 +17,6 @@ import random
 import re
 import sys
 from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
-
-"""Unified PRCT core: PRCTCarrier, 21-blade PRCTSwissMultitool, PRCTWhole, ObservationPacket, and analyze()."""
 
 from ._core import (
     PRCTInputError,

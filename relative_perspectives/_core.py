@@ -1,3 +1,4 @@
+"""Core exact primitives, catalogs, polynomial/rational helpers, and CLI/JSON utilities for PRCT."""
 from __future__ import annotations
 
 import argparse
@@ -16,8 +17,6 @@ import random
 import re
 import sys
 from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
-
-"""Core exact primitives, catalogs, polynomial/rational helpers, and CLI/JSON utilities for PRCT."""
 
 _EXACT_RATIONAL_RE = re.compile(r"^[+-]?\d+(?:/[+-]?\d+)?$")
 

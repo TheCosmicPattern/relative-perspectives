@@ -1,3 +1,4 @@
+"""Unified CLI entrypoint and formatters for relative-perspectives / prct."""
 from __future__ import annotations
 
 import argparse
@@ -17,8 +18,6 @@ import random
 import re
 import sys
 from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
-
-"""Unified CLI entrypoint and formatters for relative-perspectives / prct."""
 
 from ._core import (
     PRCTInputError,

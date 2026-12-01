@@ -1,3 +1,4 @@
+"""Face III — Non-inline curvature, graph Hodge-Helmholtz tomography, flat-view geometry, timing jitter, Holonomy, Jacobi chains, and spectral seams."""
 from __future__ import annotations
 
 import argparse
@@ -16,8 +17,6 @@ import random
 import re
 import sys
 from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
-
-"""Face III — Non-inline curvature, graph Hodge-Helmholtz tomography, flat-view geometry, timing jitter, Holonomy, Jacobi chains, and spectral seams."""
 
 from ._core import *
 from ._core import (

@@ -1,3 +1,4 @@
+"""Face I — Multi-view relational scenes, causal disambiguation, forbidden partials (nKots), Schur cleaves, and empirical law decomposition."""
 from __future__ import annotations
 
 import argparse
@@ -16,8 +17,6 @@ import random
 import re
 import sys
 from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
-
-"""Face I — Multi-view relational scenes, causal disambiguation, forbidden partials (nKots), Schur cleaves, and empirical law decomposition."""
 
 from ._core import *
 from ._core import (

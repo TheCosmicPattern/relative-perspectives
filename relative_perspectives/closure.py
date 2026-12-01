@@ -1,3 +1,4 @@
+"""Face IV — Calibration duality, cyclotomic shunts, non-associative combinatorics, fixpoint propagation, and anti-topography closure."""
 from __future__ import annotations
 
 import argparse
@@ -16,8 +17,6 @@ import random
 import re
 import sys
 from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
-
-"""Face IV — Calibration duality, cyclotomic shunts, non-associative combinatorics, fixpoint propagation, and anti-topography closure."""
 
 from ._core import *
 from ._core import (

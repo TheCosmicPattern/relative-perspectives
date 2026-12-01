@@ -1,3 +1,4 @@
+"""Exhaustive zero-dependency self-test harness (Suites 1-74) passing identically under python3 -O."""
 from __future__ import annotations
 
 import argparse
@@ -16,8 +17,6 @@ import random
 import re
 import sys
 from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
-
-"""Exhaustive zero-dependency self-test harness (Suites 1-74) passing identically under python3 -O."""
 
 from ._core import (
     PRCTInputError,
