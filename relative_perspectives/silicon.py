@@ -327,7 +327,7 @@ class GF16ZeroByteECC:
     def encode_11_into_15_nibbles(cls, data_nibbles: Sequence[int]) -> tuple[int, ...]:
         """Systematic RS(15, 11) encoding: the 11 data nibbles, then the 4 parity nibbles (indices 11..14)."""
         if len(data_nibbles) != 11:
-            raise PRCTInputError(f"GF16 [15,11,3] expects 11 data nibbles, got {len(data_nibbles)}")
+            raise PRCTInputError(f"RS(15,11) expects 11 data nibbles, got {len(data_nibbles)}")
         vals = [exact_int(v, f"d[{i}]") & 0xF for i, v in enumerate(data_nibbles)]
         # Generator g(x) = prod_{k=1}^{4} (x - alpha^k); parity = remainder of message * x^4 mod g(x).
         cls._ensure_tables()
@@ -357,7 +357,7 @@ class GF16ZeroByteECC:
     def syndromes(cls, codeword15: Sequence[int]) -> tuple[int, int, int, int]:
         """Compute exact RS(15,11) syndromes S_1..S_4 over GF(16)."""
         if len(codeword15) != 15:
-            raise PRCTInputError(f"GF16 [15,11,5] expects 15 nibbles, got {len(codeword15)}")
+            raise PRCTInputError(f"RS(15,11) expects 15 nibbles, got {len(codeword15)}")
         cls._ensure_tables()
         cw = [exact_int(v, f"c[{i}]") & 0xF for i, v in enumerate(codeword15)]
         syns: list[int] = []
@@ -371,7 +371,7 @@ class GF16ZeroByteECC:
 
     @classmethod
     def decode_15(cls, received15: Sequence[int]) -> dict[str, Any]:
-        """Decode RS(15,11) over GF(16): 0 errors clean, 1-2 nibble errors corrected, 3+ uncorrectable flagged."""
+        """Decode RS(15,11) over GF(16): 0 errors clean, 1-2 nibble errors corrected; 3+ errors are flagged UNCORRECTABLE or decode to another codeword."""
         cls._ensure_tables()
         cw = [exact_int(v, f"r[{i}]") & 0xF for i, v in enumerate(received15)]
         s1, s2, s3, s4 = cls.syndromes(cw)
@@ -740,7 +740,7 @@ def run_one_maximum_potential_showcase() -> dict[str, Any]:
     except PRCTInputError:
         g_fail_caught = True
 
-    # GF(16) 0.000-byte RS(15,11) ECC: 1-error & 2-error correction + 3-error rejection
+    # RS(15,11) over GF(16): a 2-error correction, then one triple error that this decoder flags
     msg11 = [1, 4, 9, 2, 15, 7, 0, 12, 5, 11, 3]
     cw15 = GF16ZeroByteECC.encode_11_into_15_nibbles(msg11)
     corrupt2 = list(cw15)
@@ -751,7 +751,7 @@ def run_one_maximum_potential_showcase() -> dict[str, Any]:
     corrupt3[7] ^= 0x3
     dec3 = GF16ZeroByteECC.decode_15(corrupt3)
 
-    # ExactDotF40 carry-save + tail trit + certified early exit
+    # ExactDotF40 exact dot + tail trit + certified early exit
     dot = ExactDotF40.dot_exact([1, 2, 3], [Fraction(1, 2), Fraction(1, 3), Fraction(1, 4)], quantum=Fraction(1, 8))
     ee_pass = ExactDotF40.certified_early_exit([1, 1, 1, 1], [1, 1, 0, 0], threshold=5, prefix_len=2)
     ee_twin_keep = ExactDotF40.certified_early_exit([1, 1, 10, 10], [1, 1, 1, 1], threshold=5, prefix_len=2)

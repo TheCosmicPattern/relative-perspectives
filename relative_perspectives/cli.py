@@ -1465,12 +1465,14 @@ def _dispatch_cli(parser: argparse.ArgumentParser, args: argparse.Namespace, *, 
         if args.horizon_decimation or run_default_audits:
             out_rev["theorem_38B_purified_galois_horizon_decimation"] = purify_galois_closure_with_horizon_decimation()
         if args.harmonic_perspectives or run_default_audits:
-            out_rev["theorem_39_harmonic_perspectives_null_lift_and_dynamic_carry"] = {
+            th39 = {
                 "nine_harmonic_perspectives": verify_nine_harmonic_perspective_laws(),
                 "modular_null_to_output_lift": verify_modular_null_to_output_lift(),
                 "dynamic_horizon_binary_carry": audit_dynamic_horizon_binary_carry_and_coupled_tower(),
                 "continuous_seam_and_hankel_substance_relation": verify_continuous_seam_and_hankel_substance_relation(),
             }
+            th39["all_exact"] = all(part.get("all_exact") is True for part in th39.values())
+            out_rev["theorem_39_harmonic_perspectives_null_lift_and_dynamic_carry"] = th39
         if rev_payload is not None:
             out_rev["unfolded_whole"] = reveal_from_nots_and_nts(rev_payload, max_rounds=args.max_rounds)
         _emit(out_rev)
