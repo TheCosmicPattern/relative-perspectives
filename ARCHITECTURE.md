@@ -7,9 +7,10 @@
 ## Package Layout
 
 ```text
-PRCT/
+relative-perspectives/
 ├── README.md                          # Accessible landing page & quickstart
 ├── ARCHITECTURE.md                    # This module & dataflow map
+├── LICENSE                            # Apache-2.0
 ├── pyproject.toml                     # Zero-dependency packaging (`rp`, `prct` scripts)
 ├── PRCT_TOOL_a1.py                    # 155-line backward-compatible shim (the original's 91 names; 108 in all)
 ├── collatz_operators_dissolved.py     # Standalone zero-SymPy Collatz operator verifier
@@ -31,7 +32,7 @@ PRCT/
 │   └── test_prct.py                   # Standard-library `unittest` regression suite
 └── docs/
     ├── SPECIFICATION.md               # Formal Four-Face specification & 18 structural safeguards
-    ├── PROOFS_AND_PLAYBOOKS.md        # Complete inline proofs for Theorems I–IV + 10 playbooks
+    ├── PROOFS_AND_PLAYBOOKS.md        # Complete inline proofs for Theorems I–IV + 11 playbooks
     └── COLLATZ_OPERATORS_DISSOLVED.md # Modular-complement operator placement verifier guide
 ```
 
@@ -98,4 +99,4 @@ Built directly on top of Faces I–IV using integer/`Fraction` exact arithmetic:
 
 ## Single Front Door: `analyze()` and `showcase()`
 
-Instead of searching across module internals, call `relative_perspectives.analyze(payload)` on any object (bytes, BF16 integers, nibbles, rational vectors, equations, edge graphs, relational tables, timing streams, or `"collatz"` / `BoundedContextEngine` specs) to get automatic routing across Faces I–IV and a verified `ObservationPacket`, or run `relative_perspectives.showcase()` (or `python3 -B -O -m relative_perspectives showcase --summary`) to verify every silicon, algebraic, and Collatz invariant end-to-end.
+Instead of searching across module internals, call `relative_perspectives.analyze(payload)` on an object (bytes, BF16 integers, nibbles, rational vectors, equations, edge graphs, relational tables, timing streams, or `"collatz"` / `BoundedContextEngine` specs) to get automatic routing across Faces I–IV and a verified `ObservationPacket`, or run `relative_perspectives.showcase()` (or `python3 -B -O -m relative_perspectives showcase --summary`) to verify every silicon, algebraic, and Collatz invariant end-to-end.

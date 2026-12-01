@@ -2,7 +2,7 @@
 
 **A zero-dependency Python 3.9+ standard-library toolkit unifying four exact $\mathbb{Z}/\mathbb{Q}$ mathematical Faces with a set of number-format, storage and bounded-context engines in a single composable system.**
 
-The algebra runs over exact integers and rationals (`int` and `fractions.Fraction`; the four places that use floating point, and how decimal inputs are converted, are named in [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) §7), the self-test passes identically under `python3 -B` and `python3 -B -O` (`74` suites, `40,935` non-strippable checks), and every subsystem is connected through **one unified packet law**:
+The algebra runs over exact integers and rationals (`int` and `fractions.Fraction`; the six places that use floating point, and how decimal inputs are converted, are named in [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) §7), the self-test passes identically under `python3 -B` and `python3 -B -O` (`74` suites, `40,935` non-strippable checks), and every subsystem is connected through **one unified packet law**:
 
 > **Whole = Observed View + Baseline Lift + Un-Erased Remainder** (the remainder is defined as what the view and lift leave, so the balance is bookkeeping; what each engine adds is that remainder made explicit and its persistence state)  
 > Ordered/metric carriers balance additively (`FOR + AFT + UN == WHOLE`), parity/check carriers balance over $\mathbb{F}_2$ (`FOR ^ AFT ^ UN == WHOLE`); every verification suite except the two illustration suites (`72`, `74`) pairs a passing witness with a failing twin.
@@ -64,7 +64,7 @@ assert rp.BoundedContextEngine.audit_end_to_end()["all_exact"]
 
 ## Why This Workspace Works as ONE
 
-Instead of separate disconnected scripts for tables, error-correcting codes, network tomography, spectral continued fractions, LLM quantization/KV attention, and $3x+q$ arithmetic, one architecture connects them all:
+Instead of separate disconnected scripts for tables, error-correcting codes, network tomography, spectral continued fractions, number-format and bounded-context engines, and $3x+q$ arithmetic, one architecture connects them all:
 
 | Layer | Module | Role in the Unified System |
 | :--- | :--- | :--- |
@@ -83,7 +83,7 @@ Instead of separate disconnected scripts for tables, error-correcting codes, net
 
 | Document / Entrypoint | Purpose |
 | :--- | :--- |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Clean module map, `ObservationPacket` laws, Four-Face diagram, and silicon engine benchmarks. |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Clean module map, `ObservationPacket` laws, Four-Face diagram, and the silicon engine table. |
 | [`examples/the_one_walkthrough.py`](examples/the_one_walkthrough.py) | Self-contained runnable showcase printing concrete numerical results for every engine. |
 | [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) | Complete formal mathematical specification: universal cross-field vocabulary, Theorem 0, Four Faces, and 18 safeguards. |
 | [`docs/PROOFS_AND_PLAYBOOKS.md`](docs/PROOFS_AND_PLAYBOOKS.md) | Inline proofs ($\blacksquare$) with failing twins, 21-blade reference, 11 worked playbooks, and CLI manual. |

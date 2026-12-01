@@ -6,8 +6,8 @@ carrier-relative complement) together with the **dispersed whole** (every `x` at
 correlary). No added topography; the positive structure is fixed by its negative rendition and the whole.
 
 Verifier: [`collatz_operators_dissolved.py`](../collatz_operators_dissolved.py), nine exact `Z/Q` checks with no
-floating point and no third-party package, each with a control that can fail
-(`python3 -B -O collatz_operators_dissolved.py`). The same computation is `relative_perspectives.discrete.dissolve_collatz_operators()`
+floating point and no third-party package: eight identities and counts (D1–D6, D4b, D5b) and the control CT, the
+claim that can fail, whose failing twin is `q ≠ 1` (`python3 -B -O collatz_operators_dissolved.py`). The same computation is `relative_perspectives.discrete.dissolve_collatz_operators()`
 and suite `73` of the self-test. The operator numbers `OP_02` to `OP_09` are those of the author's Operators atlas.
 
 ## The one relation

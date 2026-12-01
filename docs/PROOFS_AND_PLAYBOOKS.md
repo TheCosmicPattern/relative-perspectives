@@ -51,7 +51,7 @@ A single decimated view hides information inside a blind ideal; a transverse vie
 2. Since $E_p = E_q$, $b$ is a bijection from $\pi_p(K)$ onto $\pi_q(K)$, so $b(p(\omega)) = b(y) \iff p(\omega) = y$, preserving every duplicate occurrence and exact multiplicity.
 3. On the equating domain, excluding $\lvert I_{t,\mathrm{eq}} \rvert - 1$ target values leaves a unique value $w^* \in I_{t,\mathrm{eq}}$ on $F$ even when distinct $\omega_1 \neq \omega_2 \in F$ differ on non-$t$ coordinates ($\lvert F \rvert - 1 > 0$). Finally, $L \subseteq L' \Rightarrow E_{L'} \subseteq E_L$ yields the antitone Galois connection $(\mathcal{P}(J), \subseteq) \leftrightarrow (\operatorname{Eq}(K), \supseteq)$. $\blacksquare$
 
-*Failing twin:* Including an out-of-domain tag (`VOID`) or one-sided bound (`AtLeast(k)`) inside $I_{t,\mathrm{eq}}$, or assuming uniqueness on an open domain, breaks $E_t = \lvert I_{t,\mathrm{eq}} \rvert - 1$. (*Verified:* `PreparedScene.query_implicative`, `mutual_availability_audit` — Suites `02, 08, 40`.)
+*Failing twin:* Including an out-of-domain tag (`VOID`) or one-sided bound (`AtLeast(k)`) inside $I_{t,\mathrm{eq}}$, or assuming uniqueness on an open domain, breaks $E_t = \lvert I_{t,\mathrm{eq}} \rvert - 1$. (*Verified:* `PreparedScene.query_implicative`, `mutual_availability_audit` — Suites `12, 13, 29`.)
 
 ---
 
@@ -62,7 +62,7 @@ Then $\Sigma_x(K)$ is not generally closed under symmetric difference $\oplus$, 
 
 **Proof.** On $\{(\texttt{a},0,0), (\texttt{b},1,0), (\texttt{c},0,1)\}$ anchored at $\texttt{a}$, attained supports are $\varnothing, \{1\}, \{2\}$ while $\{1\} \oplus \{2\} = \{1,2\}$ is unattained. Because $(2^P, \supseteq)$ is a finite poset, downward induction on $\lvert S \rvert$ from $\lvert P \rvert$ gives $Z(S) = m(S) + \sum_{S \subsetneq T} m(T)$. Since $H_{\mathrm{full}} \subseteq H_{\mathrm{ret}} \subseteq K$, disjoint union yields $\lvert K \rvert - \lvert H_{\mathrm{full}} \rvert = (\lvert H_{\mathrm{ret}} \rvert - \lvert H_{\mathrm{full}} \rvert) + (\lvert K \rvert - \lvert H_{\mathrm{ret}} \rvert) = U + E$; refining $H_{\mathrm{ret}}$ shifts occurrences strictly from $U$ to $E$, giving $\Delta E = -\Delta U$. $\blacksquare$
 
-*Failing twin:* Assuming $\mathbb{F}_2$ XOR closure fails on the 3-row witness above. (*Verified:* `PreparedScene.scene_prct_relation` — Suites `08, 12, 22`.)
+*Failing twin:* Assuming $\mathbb{F}_2$ XOR closure fails on the 3-row witness above. (*Verified:* `PreparedScene.scene_prct_relation` — Suite `12`.)
 
 ---
 
@@ -76,7 +76,7 @@ Then $\Sigma_x(K)$ is not generally closed under symmetric difference $\oplus$, 
 1. Substituting $\text{read} = a(r)$ and $\text{draw} = b(a(r)) - r$ yields $b(\text{read}) - \text{draw} = b(a(r)) - (b(a(r)) - r) = r$ identically.
 2. Compute $P B = (P C P^T)(P C P^T)^{-1} = I_k$, so $P r_{\mathrm{ret}} = P e - P B P e = 0$. Next, $e_{\mathrm{vis}}^T C^{-1} r_{\mathrm{ret}} = (Pe)^T (PCP^T)^{-1} P C C^{-1} r_{\mathrm{ret}} = (Pe)^T (PCP^T)^{-1} (P r_{\mathrm{ret}}) = 0$. Expanding $e = e_{\mathrm{vis}} + r_{\mathrm{ret}}$ inside $e^T C^{-1} e$ kills the cross term, leaving $e_{\mathrm{vis}}^T C^{-1} e_{\mathrm{vis}} + r_{\mathrm{ret}}^T C^{-1} r_{\mathrm{ret}} = (Pe)^T (PCP^T)^{-1} (Pe) + r_{\mathrm{ret}}^T C^{-1} r_{\mathrm{ret}}$. $\blacksquare$
 
-*Failing twin:* Exporting $a(r) = 0$ as $r = 0$ drops $\delta_{\mathrm{raw}}(r)$ and destroys injectivity on every non-injective quantizer. (*Verified:* `wrap_lossy_cleave`, `schur_covariance_split` — Suites `09, 13, 41`.)
+*Failing twin:* Exporting $a(r) = 0$ as $r = 0$ drops $\delta_{\mathrm{raw}}(r)$ and destroys injectivity on every non-injective quantizer. (*Verified:* `wrap_lossy_cleave`, `schur_covariance_split` — Suite `18`.)
 
 ---
 
@@ -85,7 +85,7 @@ Then $\Sigma_x(K)$ is not generally closed under symmetric difference $\oplus$, 
 
 **Proof.** If $g = b \circ f$ for a bijection $b$, then $g(\omega) = g(\omega') \iff b(f(\omega)) = b(f(\omega')) \iff f(\omega) = f(\omega')$, so $\ker(f) = \ker(g)$. Conversely, if $\ker(f) = \ker(g)$, define $b(f(\omega)) := g(\omega)$; well-definedness follows from $\ker(f) \subseteq \ker(g)$, injectivity from $\ker(g) \subseteq \ker(f)$, and surjectivity from construction onto $g(K)$. Continuation defect $\delta(\omega) := \mathbf{1}[b(T_A(f(\omega))) \neq T_B(g(\omega))]$ vanishes identically iff the diagram commutes. $\blacksquare$
 
-*Failing twin:* Allowing constant views ($\lvert\mathrm{im}\rvert = 1$) gives $\ker(f) = K^2 = \ker(g)$, falsely certifying an uninformative 1-point match. (*Verified:* `reciprocal_surface_match`, `audit_scope_continuation` — Suites `12, 20`.)
+*Failing twin:* Allowing constant views ($\lvert\mathrm{im}\rvert = 1$) gives $\ker(f) = K^2 = \ker(g)$, falsely certifying an uninformative 1-point match. (*Verified:* `reciprocal_surface_match`, `audit_scope_continuation` — Suites `14, 28`.)
 
 ---
 
@@ -100,7 +100,7 @@ Then $\Sigma_x(K)$ is not generally closed under symmetric difference $\oplus$, 
 2. Every actual row $r \in R$ agrees with its own projections, so $R \subseteq J(R)$. A phantom row $z \notin R$ disagrees with every $r \in R$ on nonempty $\Delta(z, r)$; $\pi_W(z) \notin \pi_W(R) \iff \forall r \in R,\, W \cap \Delta(z, r) \neq \varnothing$, i.e., $W$ is a transversal of $\{\Delta(z, r)\}_{r\in R}$. Pruning any view whose covered phantom set is contained in the union of the remaining views guarantees each kept view owns an exclusive witness.
 3. A nonnegative matrix has rank $\le 1$ (equivalently $M_{ij} = u_i v_j$, exact conditional independence) iff all $2 \times 2$ minors vanish. $\blacksquare$
 
-*Failing twin:* Dropping the empty-spurious schema fields (`remaining_spurious_count`) crashes lossless tables; ignoring $2 \times 2$ minors misses conditional dependence. (*Verified:* `minimal_forbidden_partials_nkots`, `audit_and_repair_views`, `conditional_count_audit_rows` — Suites `14, 40, 63`.)
+*Failing twin:* Dropping the empty-spurious schema fields (`remaining_spurious_count`) crashes lossless tables; ignoring $2 \times 2$ minors misses conditional dependence. (*Verified:* `minimal_forbidden_partials_nkots`, `audit_and_repair_views`, `conditional_count_audit_rows` — Suites `15, 16`.)
 
 ---
 
@@ -139,7 +139,7 @@ Then $\Sigma_x(K)$ is not generally closed under symmetric difference $\oplus$, 
 
 **Proof.** Differentiating $R(t) = e^{tA} C$ at $t = 0^+$ yields $S = AC$. Decomposing $S$ into symmetric part $\frac{1}{2}(S + S^T) = \frac{1}{2}(AC + CA^T) = -\frac{1}{2}Q$ and skew part $\frac{1}{2}(S - S^T) = J$ gives $AC = J - \frac{1}{2}Q$, hence $A = (J - \frac{1}{2}Q)C^{-1}$. For any rotation $J = \omega \begin{pmatrix}0&-1\\1&0\end{pmatrix}$ with $C = I_2$ and $Q = 2 I_2$, $C$ is independent of $\omega$ while $S = -I_2 + J$ exposes $\omega$ directly. $\blacksquare$
 
-*Failing twin:* Static covariance $C_* = I_2$ gives zero signal for $\omega \neq 0$. (*Verified:* `stationary_lyapunov_mutual_availability`, `audit_continuous_lag_and_chiral_jitter` — Suites `21, 46`.)
+*Failing twin:* Static covariance $C_* = I_2$ gives zero signal for $\omega \neq 0$. (*Verified:* `stationary_lyapunov_mutual_availability`, `audit_continuous_lag_and_chiral_jitter` — Suites `25, 46`.)
 
 ---
 
@@ -156,7 +156,7 @@ Then $\Sigma_x(K)$ is not generally closed under symmetric difference $\oplus$, 
 3. A point $z$ lies in $B_{R\circ p}(E)$ iff $(R\circ p)^{-1}(z)$ intersects both $E$ and $E^c$. Partitioning $R^{-1}(z)$ into pure-$E$, pure-$E^c$, and mixed $p$-fibers immediately yields $\exists_R(B_p(E)) \cup (\exists_R(\forall_p(E)) \cap \exists_R(\forall_p(E^c)))$.
 4. Each arc-pruning operator $T_c$ is monotone ($D_1 \subseteq D_2 \Rightarrow T_c(D_1) \subseteq T_c(D_2)$) and inflationary-downward ($T_c(D) \subseteq D$) on the finite lattice $\prod_i 2^{X_i}$; by Knaster–Tarski, any fair schedule terminates at the unique greatest common fixpoint. $\blacksquare$
 
-*Failing twin:* Single-pass DAG propagation stops at `216` surviving states on the cyclic Pythagorean+carry+mod system instead of the exact fixpoint `1`. (*Verified:* `trace_unfrozen_modulus_family`, `tropical_minplus_crease_roots`, `audit_composed_ambiguity_birth`, `propagate_nonlinear_fixpoint` — Suite `53`.)
+*Failing twin:* Single-pass DAG propagation stops at `216` surviving states on the cyclic Pythagorean+carry+mod system instead of the exact fixpoint `1`. (*Verified:* `trace_unfrozen_modulus_family`, `tropical_minplus_crease_roots`, `audit_composed_ambiguity_birth`, `propagate_nonlinear_fixpoint` — Suites `49, 53, 59`.)
 
 ---
 
@@ -168,7 +168,7 @@ $$e(S_{k-1}) \oplus \bigoplus_{j=0}^{k-1} e(s_j) = \bigoplus_{j=1}^{k-1} \kappa_
 
 **Proof.** Apply $H_r$ to $\kappa_r(s, t)$: by linearity and $H_r(e(u)) = u$, $H_r(\kappa_r(s, t)) = s \oplus t \oplus (s \oplus t) = 0$, so $\kappa_r(s, t) \in \ker H_r$. When $s, t, s \oplus t$ are distinct nonzero integers in $\{1..2^r - 1\}$, their unit vectors occupy three distinct bits, giving weight `3`. Expanding the right-hand sum telescopes every intermediate $e(S_j)$ ($1 \le j \le k - 2$) in pairs, leaving $e(S_0) \oplus e(S_{k-1}) \oplus \bigoplus_{j=1}^{k-1} e(s_j) = e(S_{k-1}) \oplus \bigoplus_{j=0}^{k-1} e(s_j)$. $\blacksquare$
 
-*Failing twin:* Mixing coset leaders with a codeword word $c_R = \delta \oplus e(s_R)$ instead of $e(s_R)$ produces nonzero syndrome $s_S \oplus s_D \neq 0$. (*Verified:* `schreier_cocycle_r`, `schreier_multihop_zipper`, `integer_hamming_carry_cocycle` — Suites `03, 04, 16`.)
+*Failing twin:* Mixing coset leaders with a codeword word $c_R = \delta \oplus e(s_R)$ instead of $e(s_R)$ produces nonzero syndrome $s_S \oplus s_D \neq 0$. (*Verified:* `schreier_cocycle_r`, `schreier_multihop_zipper`, `integer_hamming_carry_cocycle` — Suites `05, 06`.)
 
 ---
 
@@ -185,7 +185,7 @@ $$e(S_{k-1}) \oplus \bigoplus_{j=0}^{k-1} e(s_j) = \bigoplus_{j=1}^{k-1} \kappa_
 2. Over $\mathbb{F}_2$, the stabilizer of $\ker H_3$ in $S_7$ is $\operatorname{GL}(3, 2)$ of order `168`, giving $5040 / 168 = 30$ kernels. Over $\mathbb{Q}$, permuting columns preserves $Q_3$ iff it permutes the three rows of $H_3$ ($S_3$, order `6`), giving $5040 / 6 = 840$ distinct rational projectors.
 3. Subtracting $p_{i_0} = n z_{i_0} - \sum z_k$ from $p_j = n z_j - \sum z_k$ cancels $\sum z_k$ identically, leaving $p_j - p_{i_0} = n(z_j - z_{i_0})$. $\blacksquare$
 
-*Failing twin:* Dropping the pin $z_{i_0}$ leaves the uniform common-mode shift $z \mapsto z + c\mathbf{1}$ unrecoverable from $p$ alone. (*Verified:* `rational_hamming_r_split`, `enumerate_s7_f2_vs_q_dichotomy` — Suites `05, 06, 15`.)
+*Failing twin:* Dropping the pin $z_{i_0}$ leaves the uniform common-mode shift $z \mapsto z + c\mathbf{1}$ unrecoverable from $p$ alone. (*Verified:* `rational_hamming_r_split`, `enumerate_s7_f2_vs_q_dichotomy` — Suites `07, 08`.)
 
 ---
 
@@ -194,7 +194,7 @@ $$e(S_{k-1}) \oplus \bigoplus_{j=0}^{k-1} e(s_j) = \bigoplus_{j=1}^{k-1} \kappa_
 
 **Proof.** Each of the four encodings partitions `{0..255}` into $2^8$ distinct coordinates with explicit inverse formulas (`recompose_byte_aperture`, `b256_decode`, self-inverse 3-round XOR Möbius transform). Since $\texttt{0x80} \oplus \texttt{0xFF} = \texttt{0x7F}$, $\{I, V, C, R\} \cong \mathbb{Z}_2 \times \mathbb{Z}_2$. Each syndrome bit $k \in \{0,1,2\}$ is literally the mod-2 inner product of $w$ with row $k$ of $H_3$, i.e. $\operatorname{popcount}(w \mathbin{\&} M_k) \bmod 2$. $\blacksquare$
 
-*Failing twin:* Conflating $V = \oplus \texttt{0x80}$ with $C = \oplus \texttt{0xFF}$ collapses sheet parity into full complement and breaks Klein-4 orbit separation. (*Verified:* `Automaton256Sitter`, `rm33_anf_mobius`, `klein4_vcrn_sheets`, `rx_read7_popcount_loopfree` — Suites `07, 11, 17, 23`.)
+*Failing twin:* Conflating $V = \oplus \texttt{0x80}$ with $C = \oplus \texttt{0xFF}$ collapses sheet parity into full complement and breaks Klein-4 orbit separation. (*Verified:* `Automaton256Sitter`, `rm33_anf_mobius`, `klein4_vcrn_sheets`, `rx_read7_popcount_loopfree` — Suites `09, 11`.)
 
 ---
 
@@ -221,7 +221,7 @@ $$e(S_{k-1}) \oplus \bigoplus_{j=0}^{k-1} e(s_j) = \bigoplus_{j=1}^{k-1} \kappa_
 $$C(C(v))_w = (-1)^{\operatorname{wt}(w)} \overline{C(v)_{w \oplus \texttt{0x7F}}} = (-1)^{\operatorname{wt}(w) + \operatorname{wt}(w \oplus \texttt{0x7F})} v_w = (-1)^7 v_w = -v_w$$
 because $\operatorname{wt}(w) + \operatorname{wt}(w \oplus \texttt{0x7F}) = 7$ (odd) for every $w \in \mathbb{F}_2^7$, giving $C^2 = -I_{128}$. Extending to $\mathbb{F}_2^8$, $\operatorname{wt}(w) + \operatorname{wt}(w \oplus \texttt{0xFF}) = 8$ (even), so weight-parity squares to $+I_{256}$; replacing $(-1)^{\operatorname{wt}(w)}$ with the pinned-seat sign $(-1)^{(w \gg \mathrm{pin}) \mathbin{\&} 1}$ restores $w_{\mathrm{pin}} + (1 - w_{\mathrm{pin}}) = 1$ (odd), giving $C_{\mathrm{pin}}^2 = -I_{256}$ for all `8` pins while affine shifts $j \mapsto j \oplus \mathrm{pin}$ preserve the `16` RM(1,3) codewords. $\blacksquare$
 
-*Failing twin:* Dropping the parity sign produces $+I_{128}$ instead of $-I_{128}$; shifting higher bits on puncture breaks invariance at `pin = 1..7`. (*Verified:* `higgs_yukawa_css_intertwiner_check`, `extend_hamming8_at`, `puncture_hamming8_at` — Suites `18, 24`.)
+*Failing twin:* Dropping the parity sign produces $+I_{128}$ instead of $-I_{128}$; shifting higher bits on puncture breaks invariance at `pin = 1..7`. (*Verified:* `higgs_yukawa_css_intertwiner_check`, `extend_hamming8_at`, `puncture_hamming8_at` — Suites `09, 10`.)
 
 ---
 
@@ -259,7 +259,7 @@ $$b_t = Y_t \oplus \mathbf{1}\bigl[\operatorname{syn}_4(Y_{t-1}) \neq 0\bigr]\, 
 2. Write $d = qm + r$ ($0 \le r < m$): $\Phi_m(d)(h)$ equals $q$ on $m - r$ offsets and $q + 1$ on $r$ offsets, summing to $qm + r = d$; 1D Helly's theorem guarantees any intersection of closed intervals equals $[\max \ell_k, \min u_k]$.
 3. Each $h \neq 0$ partitions $\mathbb{F}_2^3$ into `4` disjoint pairs $\{x, x \oplus h\}$: summing $\lvert U \rvert = 2 e_h(U) + c_h(U)$ and $\lvert U^c \rvert = 2 e_h(U^c) + c_h(U)$ immediately yields $e_h(U) + e_h(U^c) + c_h(U) = 4$, $e_h(U) - e_h(U^c) = \lvert U \rvert - 4$, and $c_h(U) \equiv \lvert U \rvert \pmod 2$. $\blacksquare$
 
-*Failing twin:* Dropping a jump offset in $\Phi_m$ creates an exact kernel-pair collision; even subsets admit zero-crossing directions ($c_h = 0$). (*Verified:* `egyptian_aha_inline`, `universal_offset_block_10ops`, `intersect_carry_intervals`, `allway_fano_profile_8bit` — Suites `47, 48`.)
+*Failing twin:* Dropping a jump offset in $\Phi_m$ creates an exact kernel-pair collision; even subsets admit zero-crossing directions ($c_h = 0$). (*Verified:* `egyptian_aha_inline`, `universal_offset_block_10ops`, `intersect_carry_intervals`, `allway_fano_profile_8bit` — Suites `47, 48, 49, 50, 53`.)
 
 ---
 
@@ -340,7 +340,7 @@ $$b_t = Y_t \oplus \mathbf{1}\bigl[\operatorname{syn}_4(Y_{t-1}) \neq 0\bigr]\, 
 3. Subadditivity $s_2(u + v) \le s_2(u) + s_2(v)$ reduces $m = \sum_j 2^{p_j}(2^{r_j} - 1)$ to individual runs: $3(1) = 11_2$ (`+1`); for $r \ge 2$, $3(2^r - 1) = 2^{r+1} + (2^r - 4) + 1$ has binary weight $1 + (r - 2) + 1 = r$ (`+0`); for $r \ge 4$, $9(2^r - 1) = 2^{r+3} + (2^r - 16) + 7$ has weight $1 + (r - 4) + 3 = r$ (`+0`); at $r = 2$, $9(3) = 27 = 11011_2$ (`+2`); at $r = 3$, $9(7) = 63 = 111111_2$ (`+3`).
 4. Under $y = x + c$, $y/2 = x/2 + c/2$ and $(3y + q - 3c)/2$ shifts odd step by $(q - c)/2$, giving product $c(q - c)/4$ vanishing solely at $c \in \{0, q\}$. Shifting $o' \mapsto o' \pm 2$ shifts $3^{a'} o'$ by $\pm 2 \cdot 3^{a'} \equiv 2 \pmod 4$, flipping $v_2(N - 1) = 1$ vs. $\ge 2$ on `100%` of blocks. $\blacksquare$
 
-*Failing twin:* On $3x + q$ ($q \in \{5, 7, 13\}$), multi-bit carries break the exact binary-weight drain on `71`, `81` and `80` of the `100` odd blocks $y = 3, \dots, 201$; midpoint centering $c = q/2$ injects non-integral $q/4$ bias. (*Verified:* `collatz_complement_and_equipoise_check`, `audit_dynamic_horizon_binary_carry_and_coupled_tower` — Suites `19, 62`.)
+*Failing twin:* On $3x + q$ ($q \in \{5, 7, 13\}$), multi-bit carries break the exact binary-weight drain on `71`, `81` and `80` of the `100` odd blocks $y = 3, \dots, 201$; midpoint centering $c = q/2$ injects non-integral $q/4$ bias. (*Verified:* `collatz_complement_and_equipoise_check`, `audit_dynamic_horizon_binary_carry_and_coupled_tower` — Suites `24, 62`.)
 
 ---
 
@@ -371,7 +371,7 @@ $$b_t = Y_t \oplus \mathbf{1}\bigl[\operatorname{syn}_4(Y_{t-1}) \neq 0\bigr]\, 
 
 **Proof.** Insert $\pm S_v(D_u(x))$ into $D_v(D_u(x)) - S_v(S_u(x))$ to obtain $R_v(D_u(x)) + S_v(D_u(x)) - S_v(S_u(x))$. On the triangle, $S_{ji}(x_i) + \varepsilon_{ij} = x_j$, so $\tau_{ijk} = S_{kj}(x_j) - S_{kj}(S_{ji}(x_i))$; substituting into $(x_k - S_{ki}(x_i)) - (x_k - S_{kj}(x_j)) - \tau_{ijk}$ cancels $x_k$ and $S_{kj}(x_j)$, leaving $S_{kj}(S_{ji}(x_i)) - S_{ki}(x_i)$. $\blacksquare$
 
-*Failing twin:* Replacing $S_v(D_u) - S_v(S_u)$ with $S_v(R_u)$ on $S_v(y) = y^2$ drops the exact cross-term $2 S_u R_u$. (*Verified:* `linear_operator_zipper`, `nonlinear_operator_zipper`, `nonlinear_placed_triangle` — Suites `03, 04, 10`.)
+*Failing twin:* Replacing $S_v(D_u) - S_v(S_u)$ with $S_v(R_u)$ on $S_v(y) = y^2$ drops the exact cross-term $2 S_u R_u$. (*Verified:* `linear_operator_zipper`, `nonlinear_operator_zipper`, `nonlinear_placed_triangle` — Suites `03, 04`.)
 
 ---
 
@@ -386,7 +386,7 @@ $$b_t = Y_t \oplus \mathbf{1}\bigl[\operatorname{syn}_4(Y_{t-1}) \neq 0\bigr]\, 
 2. Because $\ker(C_{\mathrm{fund}}) = \operatorname{im}(B^T)$ is the cut space of $G$ whose minimum nonzero support weight is $\lambda(G)$, any two distinct fault vectors $e_1, e_2$ with $\lvert \operatorname{supp}(e_i) \rvert < \lambda(G)/2$ have $0 < \lvert \operatorname{supp}(e_1 - e_2) \rvert < \lambda(G)$, hence $e_1 - e_2 \notin \ker(C_{\mathrm{fund}})$ and $C_{\mathrm{fund}} e_1 \neq C_{\mathrm{fund}} e_2$.
 3. Around every oriented cycle $C$, $\sum_{(u,v)\in C} (\beta_v - \beta_u) = 0$, leaving $r_{\mathrm{curl}} = 0$. On triangle readings `(11, -9, 2)` under bounds `(1, 1, 2)`, $11 - 9 - 2 = 0$ passes curl while $\lvert 11 \rvert > 1$ and $\lvert -9 \rvert > 1$ violate the edge bounds. $\blacksquare$
 
-*Failing twin:* Least-squares Hodge projection on a 4-node diamond with a single `+5` fault smears `(0, 3, 7, 10)` into `(0, 29/8, 51/8, 25/2)`; curl-only checks miss `(11, -9, 2)` under bounds `[1, 1, 2]`. (*Verified:* `hodge_helmholtz_graph_solve`, `sparse_cographic_fault_decode` — Suites `11, 39, 59`.)
+*Failing twin:* Least-squares Hodge projection on a 4-node diamond with a single `+5` fault smears `(0, 3, 7, 10)` into `(0, 29/8, 51/8, 25/2)`; curl-only checks miss `(11, -9, 2)` under bounds `[1, 1, 2]`. (*Verified:* `hodge_helmholtz_graph_solve`, `sparse_cographic_fault_decode` — Suites `19, 39, 59`.)
 
 ---
 
@@ -398,14 +398,14 @@ $$b_t = Y_t \oplus \mathbf{1}\bigl[\operatorname{syn}_4(Y_{t-1}) \neq 0\bigr]\, 
 
 **Proof.** Over $\mathbb{Q}[z]/(z^m - 1)$, $z^m - 1 = \prod_{d\mid m} \Phi_d(z)$ with irreducible factors, so $P_q(z)$ is a unit iff $\forall d \mid m,\, \Phi_d \nmid P_q$. For $(1,4,2,8,5,7)$, evaluating at $\omega = e^{2\pi i/3}$ gives $(1+8) + (4+5)\omega + (2+7)\omega^2 = 9(1+\omega+\omega^2) = 0$, whereas at $-1$ it gives $1-4+2-8+5-7 = -11 \neq 0$. Finally, $(D_m W_m)_{ij} = \sum_k (\delta_{ik} - \delta_{i+1,k})\mathbf{1}_{k \ge j} = \delta_{ij}$. $\blacksquare$
 
-*Failing twin:* Assuming `142857` drops mode $k = 3$ fails because $P_q(-1) = -11 \neq 0$. (*Verified:* `audit_cyclic_tomography_mask`, `reciprocal_142857_deconvolve` — Suites `15, 16, 25`.)
+*Failing twin:* Assuming `142857` drops mode $k = 3$ fails because $P_q(-1) = -11 \neq 0$. (*Verified:* `audit_cyclic_tomography_mask`, `reciprocal_142857_deconvolve` — Suites `23, 37`.)
 
 ---
 
 ### Theorem III.5 — Predecessor-Anchored Jitter, 8-Lane Slip Lock (`255/255`), Static-Tie Unblinding & Zero-Overshoot Delayed Control
 **Statement.**
 1. On event arrival timestamps $t_0, \dots, t_K$ with nominal period $P$ and bounded jitter $\lvert \varepsilon_k \rvert \le J$, predecessor deltas $\Delta t_k = t_k - t_{k-1}$ flag out-of-order swaps iff $\Delta t_k < 0$; step residuals $r_k = \Delta t_k - P = \varepsilon_k - \varepsilon_{k-1}$ stay inside $[-2J, +2J]$ with zero drift slope $(t_K - t_0 - KP)/K = 0$ and alternating sign flips $r_k r_{k-1} < 0$, strictly separate from full-turn slips $\Delta_k = \lfloor (t_k - t_0 + P/2)/P \rfloor - k$.
-2. Across variable work counts $d_k$, carry phase twists via $\Phi_m(d + e) = \Phi_m(d) + R^d \Phi_m(e)$; aligning counts to $m \mid d_k$ freezes $R^{d_k} = I$ (`3.2x` jitter reduction), while scaling before floor obeys exact commutator $\lfloor bx/m \rfloor - b\lfloor x/m \rfloor = \lfloor b(x \bmod m)/m \rfloor$.
+2. Across variable work counts $d_k$, carry phase twists via $\Phi_m(d + e) = \Phi_m(d) + R^d \Phi_m(e)$; aligning counts to $m \mid d_k$ freezes $R^{d_k} = I$ (a `3.2x` jitter reduction in the author's separate runs, not reproduced here), while scaling before floor obeys exact commutator $\lfloor bx/m \rfloor - b\lfloor x/m \rfloor = \lfloor b(x \bmod m)/m \rfloor$.
 3. In 8-lane synchronous `[8,4,4]` windows, splitting active slip mask $\Delta$ into chart-translated check `AFT` plus nullspace shift `UN` (`returned = AFT ^ UN`) locks **all `255/255` nonzero slip masks across all `128` `(section, horizon)` charts** with replay guard `epoch_id > last_epoch_id`.
 4. In a delayed feedback loop $u_t = e_t - g d_t$ (lag $\tau = 4$, gain $g = 17/25$), flushing the stale lag buffer to $\kappa e_t$ ($\kappa = 5/6$) whenever raw update flips polarity ($u_t e_t \le 0$) contracts error monotonically from `540` to `< 1/2` with **`0` overshoot**.
 5. Two relaxation systems ($K_2$ at rate `-2`, $K_8$ at rate `-8`) sharing identical static equilibrium ($E = 5/2$) and instantaneous crossing $t^* = \ln(16)/6$ separate cleanly via $\frac{d}{dt}\log k(t)$ and interior variance (`1/2` vs. `1/8`), while singular conditioning checks exact rational range compatibility $R_{\mathrm{range}} = v_A - C_{AA} C_{AA}^+ v_A = 0$ with zero synthetic ridge noise.
@@ -472,7 +472,7 @@ $$b_t = Y_t \oplus \mathbf{1}\bigl[\operatorname{syn}_4(Y_{t-1}) \neq 0\bigr]\, 
 1. Direct Euclidean expansion of $x = \sum d_j b^j + q_L b^L$ and carry propagation $d_j(x) + d_j(y) + c_j = d_j(x+y) + b c_{j+1}$ establish both identities.
 2. Substituting $u_m = (X - B_m)/Z$ into $s_{ijk}$ gives $((B_k - B_j)(X - B_i) - (B_k - B_i)(X - B_j) + (B_j - B_i)(X - B_k))/Z = 0$ identically. Every triple not containing faulty eye $c$ stays `0`, while every triple containing $c$ equals $\mathrm{coeff}_c \cdot e_c \neq 0$, yielding exact single-eye repair (`d_min = K - 1 >= 3`) and eliminating false depth ghosts once $K \ge 3$. $\blacksquare$
 
-*Failing twin:* $K = 2$ viewpoints leave ghost ties ($U = 2$); two simultaneous faulty viewpoints exceed $\lfloor (d_{\min} - 1)/2 \rfloor = 1$ and flag explicit ambiguity. (*Verified:* `base_as_h_in_tophat`, `visual_spatial_qec_scene`, `collatz_visual_spatial_scene` — Suite `54`.)
+*Failing twin:* $K = 2$ viewpoints leave ghost ties ($U = 2$); two faulty viewpoints exceed $\lfloor (d_{\min} - 1)/2 \rfloor = 1$: most such pairs are flagged as ambiguous, but, as in any distance-3 code, a pair whose faults cancel in the one check that leaves out a third eye is "repaired" onto that third eye (`+1` on eye `0` with `+6/7` on eye `1` is repaired at eye `2`). (*Verified:* `base_as_h_in_tophat`, `visual_spatial_qec_scene`, `collatz_visual_spatial_scene` — Suite `54`.)
 
 ---
 
@@ -488,7 +488,7 @@ $$b_t = Y_t \oplus \mathbf{1}\bigl[\operatorname{syn}_4(Y_{t-1}) \neq 0\bigr]\, 
 ---
 
 ### Theorem III.11 — Nine Exact $\mathbb{Z}/\mathbb{Q}$ Harmonic Perspective Laws
-**Statement.** Over exact integer/rational arithmetic, nine geometric perspective laws hold simultaneously (each paired with a failing twin):
+**Statement.** Over exact integer/rational arithmetic, nine geometric perspective laws hold simultaneously (laws 1, 2, 3, 6 and 9 with a computed failing twin; laws 4, 5 and 7 as worked witnesses; law 8 as its own contrast):
 1. **Overlapping Gluing & Loop Flip:** Consistent local flat views satisfy $\tau_{\gamma\beta} \circ \tau_{\beta\alpha} = \tau_{\gamma\alpha}$ on triple overlaps; handoff sign products $\prod \operatorname{sgn}\det J_{\beta\alpha} = \pm 1$ detect one-sided twists.
 2. **Flat-View Stretch Tensor ($M = g^{-1} J^T J$):** Relative stretch $M$ separates size ($\det M$), shape defect ($M - \frac{\operatorname{tr} M}{d} I_d$), and distance defect ($M - I_d$); keeping both shape and size forces $M = I_d$ (already flat).
 3. **Three Complementary Views of $S^2(\mathbb{Q})$:** Opposite-pole stereographic views $(x,y,z) = (\frac{2u}{1+r^2}, \frac{2v}{1+r^2}, \frac{r^2-1}{1+r^2})$ glued by inversion $(u/r^2, v/r^2)$ with $\lambda^2 = 4/(1+r^2)^2$; central straight-path view $(x/z, y/z)$ tearing at $z = 0$; equal-area wrapping ($\det M = 1$).
@@ -510,7 +510,7 @@ $$b_t = Y_t \oplus \mathbf{1}\bigl[\operatorname{syn}_4(Y_{t-1}) \neq 0\bigr]\, 
 8. On the `3x3` binary grid `((1,1,0), (1,0,1), (0,0,0))` (`4/9` total ones), row grouping gives counts `(2, 2, 0)` (`2–1` majority of `1`s) while column grouping gives `(2, 1, 1)` (`1–2` minority of `1`s).
 9. Fixing a spanning forest $T$ uniquely defines a tree route between any two connected nodes; any parallel route differs from the tree route by a product of fundamental chord loops, so all parallel routes agree iff every chord loop closes. $\blacksquare$
 
-*Failing twins:* Non-conformal stretch fails shape defect; off-ring point `(6, 6)` breaks circumcircle determinant `0`; swapped gluing order breaks triple cocycle. (*Verified:* `verify_nine_harmonic_perspective_laws`, `analyze_flat_view_stretch`, `check_three_landmark_blind_ring`, `compute_moving_anchor_weight_kernel` — Suites `62, 64`.)
+*Failing twins:* Non-conformal stretch fails shape defect; off-ring point `(6, 6)` breaks circumcircle determinant `0`; swapped gluing order breaks triple cocycle. (*Verified:* `verify_nine_harmonic_perspective_laws`, `analyze_flat_view_stretch`, `check_three_landmark_blind_ring`, `compute_moving_anchor_weight_kernel` — Suites `62, 64, 65`.)
 
 ---
 
@@ -543,7 +543,7 @@ $$b_t = Y_t \oplus \mathbf{1}\bigl[\operatorname{syn}_4(Y_{t-1}) \neq 0\bigr]\, 
 **Statement.** Three cross-face bridges unite rational interpolation, continuous seams, Hankel positivity, flat-view geometry, and periodic deconvolution purely over $\mathbb{Z}/\mathbb{Q}$ with zero floating-point arithmetic and zero square roots:
 1. **Exact $\mathbb{Q}[u]$ Thiele–Equipoise–Cauchy–Binet Seam Discriminant:** Consider a symmetric pair of atoms crossing the continuous `+0/-0` seam at center $c > 0$ with half-gap squared $g \in \mathbb{Q}$ ($g > 0$: real pair $\pm(c \pm \sqrt{g})$; $g = 0$: double root $\pm c$; $g < 0$: off-axis conjugate quadruple $\pm(c \pm i\sqrt{-g})$), weighted by $w_0 > 0$, alongside $r$ distinct external real atoms $\pm x_j$ ($x_j^2 \neq c^2$, weights $w_j > 0$). In squared variable $u = t^2$, the Stieltjes transform is strictly rational over $\mathbb{Q}(u)$:
    $$L_g(u) = \frac{w_0\bigl(u - (c^2 + g)\bigr)}{Q_{\mathrm{pair}}(u)} + \sum_{j=1}^r \frac{w_j}{u - x_j^2}, \qquad Q_{\mathrm{pair}}(u) := u^2 - 2(c^2 + g)u + (c^2 - g)^2.$$
-   - Pivoted Thiele reconstruction from $2(r + 2) + 1$ rational probes $u_k \in \mathbb{Q}$ recovers $Q_{\mathrm{pair}}(u)$ identically for all $g \neq 0$ with exact discriminant $\operatorname{disc}_u(Q_{\mathrm{pair}}) = 16 c^2 g$ (`> 0` on-axis `+0`, `< 0` off-axis `-0`), recovering $g = \operatorname{disc}_u/(16 c^2)$ and $c^2$ purely in $\mathbb{Q}$; at $g = 0$, numerator and denominator cancel $(u - c^2)$, producing an exact Froissart degree drop `[r+1 / r+2] -> [r / r+1]` with $\operatorname{disc}_u = 0$ and backward-heat slope $\frac{d}{d\tau}\operatorname{disc}_u = 32 c^2 > 0$.
+   - Pivoted Thiele reconstruction from $2(r + 2) + 1$ rational probes $u_k \in \mathbb{Q}$ recovers $Q_{\mathrm{pair}}(u)$ identically for all $g \neq 0$ with exact discriminant $\operatorname{disc}_u(Q_{\mathrm{pair}}) = 16 c^2 g$ (`> 0` on-axis `+0`, `< 0` off-axis `-0`), recovering $g = \operatorname{disc}_u/(16 c^2)$ and $c^2$ purely in $\mathbb{Q}$; at $g = 0$, numerator and denominator cancel $(u - c^2)$, an exact pole–zero cancellation that drops the degree `[r+1 / r+2] -> [r / r+1]` with $\operatorname{disc}_u = 0$ and backward-heat slope $\frac{d}{d\tau}\operatorname{disc}_u = 32 c^2 > 0$.
    - The top $u$-moment Hankel determinant ($M = r + 2$) factors identically over $\mathbb{Q}$ as
      $$\det H_M^{(u)} = \Bigl(\frac{w_0}{2}\Bigr)^2 \Bigl(\prod_{j=1}^r w_j\Bigr) \cdot \underbrace{16 c^2 g}_{\operatorname{disc}_u(Q_{\mathrm{pair}})} \cdot \Bigl(\prod_{j=1}^r Q_{\mathrm{pair}}(x_j^2)\Bigr)^2 \cdot \prod_{1 \le a < b \le r} (x_a^2 - x_b^2)^2,$$
      forcing $\operatorname{sgn}(\det H_M^{(u)}) = \operatorname{sgn}(\operatorname{disc}_u(Q_{\mathrm{pair}})) = \operatorname{sgn}(g)$ identically.
@@ -559,7 +559,7 @@ $$b_t = Y_t \oplus \mathbf{1}\bigl[\operatorname{syn}_4(Y_{t-1}) \neq 0\bigr]\, 
 2. Expanding $(a + d)^2 + (b - c)^2 = a^2 + b^2 + c^2 + d^2 + 2(ad - bc) = \operatorname{tr}(J^T J) + 2\det(J)$ and $(a - d)^2 + (b + c)^2 = \operatorname{tr}(J^T J) - 2\det(J)$ establishes both identities identically over $\mathbb{Q}$.
 3. Since $m \mid mhr$, $(a + mhr) \bmod m = a$ for every $a \in \{0..m-1\}$, so $\Gamma_m(br, mhr, a) = \Phi_m(br)(a) - \Phi_m(br)(a) = 0$ identically; multiplying by $c_r$ and summing over $r$ yields $Y'_a - Y_a = h \sum_r r c_r$ independently of $a$. $\blacksquare$
 
-*Failing twins:* (1) Substituting wrong center $c + 1$ breaks $\operatorname{disc}_u = 16 c^2 g$ for every $g \neq 0$; (2) metric-only stretch $M = I_2$ cannot distinguish identity `[[1,0],[0,1]]`, rotation `[[3/5,-4/5],[4/5,3/5]]`, and reflection `[[3/5,4/5],[4/5,-3/5]]`; (3) any non-multiple shift $\delta$ ($m \nmid \delta$, e.g. $\delta = 1$ at $m = 6$) preserves period-sum $\sum_a \Gamma_m = 0$ yet produces `12` nonzero pointwise carries $\Gamma_m \neq 0$, distorting individual bin differences. (*Verified:* `audit_spectral_seam_thiele_discriminant`, `analyze_flat_view_stretch`, `verify_shear_zero_gamma_bridge` — Suite `65`.)
+*Failing twins:* (1) Substituting wrong center $c + 1$ breaks $\operatorname{disc}_u = 16 c^2 g$ for every $g \neq 0$; (2) metric-only stretch $M = I_2$ cannot distinguish identity `[[1,0],[0,1]]`, rotation `[[3/5,-4/5],[4/5,3/5]]`, and reflection `[[3/5,4/5],[4/5,-3/5]]`; (3) a non-multiple shift $\delta$ ($m \nmid \delta$, with $m \nmid b$; e.g. $\delta = 1$ at $m = 6$, $b = 2$) preserves period-sum $\sum_a \Gamma_m = 0$ yet produces `12` nonzero pointwise carries $\Gamma_m \neq 0$, distorting individual bin differences. (*Verified:* `audit_spectral_seam_thiele_discriminant`, `analyze_flat_view_stretch`, `verify_shear_zero_gamma_bridge` — Suites `64, 65`.)
 
 ---
 
@@ -610,7 +610,7 @@ If $I_Y - P$ is invertible, then $L Q^* = L Q^{[k]}(I_Y - P)^{-1} = (I_Y - P)(I_
 2. Proven by Theorems II.9(2), II.10(1), and II.13(1).
 3. Because the fiber-kind catalog is finite and `visited_kinds` prevents re-entry under `max_rounds`, the queue empties in finitely many steps. $\blacksquare$
 
-*Failing twin:* Clean lossless 6-column tables and live JSON/CSV file paths are verified directly alongside phantom-join and edge-bound failing twins. (*Verified:* `not_nt_galois_self_closure_audit`, `PRCTWhole.unfold`, `reveal_from_nots_and_nts` — Suites `60, 63`.)
+*Failing twin:* Clean lossless 6-column tables and live JSON/CSV file paths are verified directly alongside phantom-join and edge-bound failing twins. (*Verified:* `not_nt_galois_self_closure_audit`, `PRCTWhole.unfold`, `reveal_from_nots_and_nts` — Suites `60, 61, 63, 74`.)
 
 ---
 
@@ -624,17 +624,17 @@ If $I_Y - P$ is invertible, then $L Q^* = L Q^{[k]}(I_Y - P)^{-1} = (I_Y - P)(I_
 2. **Non-Vacuous Separation:** When a genuine non-flat or rotational obstruction survives after exhausting negative rendition + dispersed whole (such as a pure rotation `[[3/5, -4/5], [4/5, 3/5]]` with $W \neq 0$, curved 2-jet acceleration $K[v,v] \neq 0$, or non-abelian $\mathrm{SO}(3,\mathbb{Q})$ loop $H_c \neq I_3$), `check_topography_necessity` returns `MINIMAL_SURVIVING_RESIDUAL_ONLY`, retaining strictly that minimal obstruction rather than blindly flattening it.
 
 **Proof.**
-1. Each of the five dissuasion cases follows directly from the exact identities already proved in Theorems I.4 (`28 -> 0` complement pairing), III.3 ($2w < \lambda(G) \implies$ unique `0`-smear decoding vs. $L^2$ smear), III.13(3) (pointwise $\Gamma_m(br, mhr, a) = 0$ vs. nonzero carries when $m \nmid \delta$), III.12(2) ($e = 2gR = 1 - \frac{\Delta}{4}(v_b - v_a)$), and III.13(1) (factor cancellation $(u - c^2)$ at $g = 0$).
+1. Each of the five dissuasion cases follows directly from the exact identities already proved in Theorems I.6 (`28 -> 0` complement pairing), III.3 ($2w < \lambda(G) \implies$ unique `0`-smear decoding vs. $L^2$ smear), III.13(3) (pointwise $\Gamma_m(br, mhr, a) = 0$ vs. nonzero carries when $m \nmid \delta$), III.12(2) ($e = 2gR = 1 - \frac{\Delta}{4}(v_b - v_a)$), and III.13(1) (factor cancellation $(u - c^2)$ at $g = 0$).
 2. On $J = I_2$, distance defect $M - I_2 = 0$, skew curl $W = 0$, and $\det J = +1 > 0$ hold simultaneously (`DISSUADE_ADDED_TOPOGRAPHY`); on $J = \begin{pmatrix} 3/5 & -4/5 \\ 4/5 & 3/5 \end{pmatrix}$, $M = I_2$ yet $W = \begin{pmatrix} 0 & -8/5 \\ 8/5 & 0 \end{pmatrix} \neq 0$, tripping `MINIMAL_SURVIVING_RESIDUAL_ONLY`. $\blacksquare$
 
-*Failing twin:* Replacing $I_2$ with rotation `[[3/5, -4/5], [4/5, 3/5]]` (or feeding curved 2-jet $K[v,v] \neq 0$ / non-abelian $H_c \neq I_3$) flips the gate from `DISSUADE_ADDED_TOPOGRAPHY` to `MINIMAL_SURVIVING_RESIDUAL_ONLY`, proving the gate separates gratuitous topography from genuine irreducible obstructions. (*Verified:* `check_topography_necessity`, `audit_anti_topography_principle` — Suite `66`.)
+*Failing twin:* Replacing $I_2$ with rotation `[[3/5, -4/5], [4/5, 3/5]]` (or feeding curved 2-jet $K[v,v] \neq 0$ / non-abelian $H_c \neq I_3$) flips the gate from `DISSUADE_ADDED_TOPOGRAPHY` to `MINIMAL_SURVIVING_RESIDUAL_ONLY`, proving the gate separates gratuitous topography from genuine irreducible obstructions. (*Verified:* `check_topography_necessity`, `audit_anti_topography_principle` — Suites `66, 74`.)
 
 ---
 
 ### The Eighteen Structural Safeguards (Grouped by Operational Risk)
 - **Scene & Typing Guards (Face I):** `1.` Downstream consensus blindness ($\operatorname{Eq}(q) \subseteq \operatorname{Eq}(f \circ q)$) · `7.` Whole-footprint absence pressure · `8.` Keep all five oppositions strictly disjoint · `13.` $O(n)$ partition kernels & lazy counting without listing · `16.` Explicit scope guards on every lens.
 - **Discrete & Arithmetic Guards (Face II):** `2.` Preserve between-step $\nabla = u - 2v + w$ · `4.` Use nonzero discrepancy as exact coordinate locator (`192/192` $\pm 2$ carry flips) · `5.` No premature snapping or position-erasing XOR folds (`Wind13` ordered weights) · `9.` No independent per-prime splitting (breaks at $63 = 2^6 - 1$) · `17.` **No forced midpoint symmetrization** ($c(q-c)/4 = 0 \iff c \in \{0, q\}$; midpoint $c = q/2$ injects $q/4$ bias).
-- **Geometry & Dynamics Guards (Face III):** `6.` Zero-aggregate conservation trap (stretch sum `-0.24` hiding terms `-0.74..+0.78`) · `10.` Strict operation order (`FIRST -> NEXT`: subtract $K[v,v]$ before $J^{-1}$, center before scaling) · `12.` Loop-zero balance vs. edge-length bounds · `14.` Single flat view & seam-tear trap ($M = g^{-1} J^T J$, hidden turns) · `15.` Anchor-pinning, blind-ring & boundary-drawing reversal trap.
+- **Geometry & Dynamics Guards (Face III):** `6.` Zero-aggregate conservation trap (in the author's separate runs, a stretch sum of `-0.24` hid terms from `-0.74` to `+0.78`) · `10.` Strict operation order (`FIRST -> NEXT`: subtract $K[v,v]$ before $J^{-1}$, center before scaling) · `12.` Loop-zero balance vs. edge-length bounds · `14.` Single flat view & seam-tear trap ($M = g^{-1} J^T J$, hidden turns) · `15.` Anchor-pinning, blind-ring & boundary-drawing reversal trap.
 - **Verification & Parsimony Guards (Face IV):** `3.` Neutralization testing (`ABSORBED`, `DISPLACED`, `REFUSED`, `NO-NEUTRALIZER`) · `11.` Keep structural, transport, and semantic validity gates (plus bound-free proof vs. finite check) strictly separate, and pair every gate with a failing twin · `18.` **Dissuade gratuitous added topography** (`check_topography_necessity`: never pile on models, smoothing, or approximations when Negative Rendition + Dispersed Whole already fix the positive form; keep strictly the minimal surviving residual when an obstruction remains).
 
 ---
@@ -689,7 +689,7 @@ flowchart TD
 | `14` | `nonabelian` | III | Rooted-tree gauge holonomy & Cayley $\mathrm{SO}(3,\mathbb{Q})$ | Rational $R(u)$, Wilson loops $H_c$, single-fault $\Delta$ |
 | `15` | `unfreeze` | I/III | General $b^m - 1$ rings, `3:8` lag & tropical tie creases | Sub-cycle folds, lower-hull breakpoints ($U_{\mathrm{trop}} \ge 1$) |
 | `16` | `relate` | I | Confluent cyclic fixpoints & inspectable `[8,4,4]` learner | Unique arc-support fixpoint, exact count tables |
-| `17` | `vision` | III | $K \ge 4$ sightline QEC ($d_{\min} = K-1$) & radix-as-check | Exact `(X,Y,Z)`, single-eye repair, ghost collapse $2 \to 0$ |
+| `17` | `vision` | III | $K \ge 4$ sightline error correction ($d_{\min} = K-1$) & radix-as-check | Exact `(X,Y,Z)`, single-eye repair, ghost collapse $2 \to 0$ |
 | `18` | `flux` | III | Square-root-free Jacobi bond-flux & Sturm 3-count timing | $f_k + f_{k+1} = a^2 P_k^2$, $K = z_n + g_n + t_n$, class twists |
 | `19` | `seked` | II | Three-modulus reciprocity, `[4,2,3]` & `CRT(8,9) = 72` | Remainder carry $\kappa_M - \kappa_W$, `72`-syndrome product code |
 | `20` | `extension` | II | `10`-class reachability, `2,048` punctures & `172` Fano lattice | Depth-2 closure, `64` discriminators, overlapping `P + Q = I` |
@@ -722,7 +722,7 @@ flowchart TD
 9. **Post-Linear Inversion, Non-Abelian Loops & Tropical Creases:** Invert homographic ratios in 3 trials, subtract $K[v,v]$ before $J^{-1}$, repair single $\mathrm{SO}(3,\mathbb{Q})$ faults, and locate lower-hull tropical breakpoints.
    - `python3 -B PRCT_TOOL_a1.py aha "(3*x + 2)/(2*x - 5) = 25/4"`
    - `python3 -B PRCT_TOOL_a1.py nonlinear --mobius --thiele --jet --nonabelian --unfreeze --tropical --fixpoint`
-10. **Multi-Eye Sightline QEC & Spectral/Calibration Engines:** Repair single broken cameras via $s_{ijk} = 0$, compute monic Jacobi bond-flux chains, check normalized shunts $N_d$, and audit `EM` / Schur boundaries.
+10. **Multi-Eye Sightline Error Correction & Spectral/Calibration Engines:** Repair single broken cameras via $s_{ijk} = 0$, compute monic Jacobi bond-flux chains, check normalized shunts $N_d$, and audit `EM` / Schur boundaries.
     - `python3 -B PRCT_TOOL_a1.py vision --x 27 --y -5 --fault-cam 2 --fault-delta 5/3`
     - `python3 -B PRCT_TOOL_a1.py engines --flux --seked --extension --calibrate`
 11. **Anti-Topography Gate, Exact $\mathbb{Z}/\mathbb{Q}$ Flat-View Stretch+Curl, Blind Rings, Moving Anchors, Equipoise, Hankel, Seam Discriminant & Shear Bridge (`perspective`) + Sequential Unfolding (`reveal`):** Test whether Negative Rendition + Dispersed Whole already fixes a structure before adding topography (`--anti-topography`), or evaluate user-supplied Jacobians $J$, 3-landmark blind rings, moving-anchor velocity tables, rational roots, real/conjugate weighted atoms, Thiele–Seam–Hankel discriminants, or pointwise shear bridges directly in exact $\mathbb{Z}/\mathbb{Q}$ — append `--summary` to any command for a concise terminal verdict, or import cleanly via `import relative_perspectives as rp`.
