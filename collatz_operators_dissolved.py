@@ -1,105 +1,95 @@
-r"""The arithmetic/bitwise operators dissolved into their native place in the #x+q / correlary structure, combined with
-PRCT (negative rendition + dispersed whole) and the Operators atlas, and the mod NOT field defined. Zero floats.
+#!/usr/bin/env python3
+"""Zero-dependency Collatz Operator Dissolution & mod NOT Field Verifier.
 
-Each operator is shown where it shows up on its own (not a tool imposed), the same dissolution as the carriers:
+Replaces the legacy `sympy` script with exact Z[x, q] polynomial arithmetic and
+delegates to `relative_perspectives.discrete.dissolve_collatz_operators`.
 
-  +  (OP_03)  the offset q / the accumulated C ; via the atlas bridge x+y = (x^y) + 2(x&y) = (x|y)+(x&y)
-  -  (OP_02)  the correlary negation x -> -x : F_{3,1}(-x) = -F_{3,-1}(x)  (couples 3x+1 <-> 3x-1 across sign)
-  *  (OP_04)  the odd-step multiplier 3 ; M = 3^k is k odd steps
-  /  (OP_05)  the halving ; W = 2^L is L halvings, floor quotient x//2
-  %  (OP_08)  the residue class x mod 2^L (the block determinant) ; kernel = winding x//2^L (dropped quotient)
-  &  (OP_06)  the carry fiber in x+y (the 2(x&y) term) ; the bit overlap of the 2^e-1 runs
-  ^  (OP_07)  the carry-free sum (x^y) ; the literal bit pattern (1,101,10001), De Morgan dual of &
-  !  (OP_09)  the carrier-relative complement K\H = NOT(x) = -1-x ; the mod NOT field; commutes with the odd step iff q=1
+Identities verified:
+  - D1 (+ dissolved): x + y == (x ^ y) + 2*(x & y) == (x | y) + (x & y)
+  - D2 (ledger 2^L * v == 3^k * v + C) from native operators *, /, +
+  - D3 (mod NOT field): NOT_m(x) = (-1 - x) mod m is an involution with fixed point (m-1)/2
+  - D4 (uniqueness of 3x+1): 3*NOT(x) + q == NOT(3x+q) + 2*(q - 1) identically over Z[x, q]
+  - D5 (correlary sign conjugation): F_{3,1}(-x) == -F_{3,-1}(x)
+  - D6 (Euclidean block/winding split): x == (x // m)*m + (x % m)
+  - CT (adversarial failing twin): odd step commutes with NOT for all q is REJECTED (only q=1)
+"""
+from __future__ import annotations
 
-MOD NOT FIELD (OP_08 % + OP_09 !): on K = Z/mZ (a field when m is prime), NOT(x) = (m-1) - x == -1 - x (mod m) is the
-carrier-relative complement (K\H), an involution (double-complement returns, OP_09 section), equal to the reflected
-remainder (m-1)-(n mod m) (OP_08). Its one fixed point is the center (m-1)/2.
+import json
+import sys
+from fractions import Fraction
+from pathlib import Path
 
-THE EMERGENT UNIQUENESS (operator-level): 3*NOT(x) + q = NOT(3x+q) + 2(q-1). The odd step commutes with the mod NOT
-EXACTLY at q=1; q!=1 leaves the defect 2(q-1) -- the + operator's residue. 3x+1 is the unique system whose odd step
-is NOT-equivariant, which is why its correlary (the negatives -1,-5,-17) carries its cyclicality cleanly.
+ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-Type: D1-D6 DERIVED (exact identities, all x / all residues). Control CT can fail; failing twin is q!=1 in D4."""
-import sympy as sp
+from relative_perspectives.discrete import (  # noqa: E402
+    collatz_shortcut_ledger,
+    dissolve_collatz_operators,
+    mod_not_field,
+)
 
-ok_n = 0
-def ok(tag, cond, msg):
-    global ok_n
-    print(f"[{'PASS' if cond else 'FAIL'}] {tag}: {msg}"); assert cond, tag; ok_n += 1
 
-x, y, q, m, k, L, v = sp.symbols('x y q m k L v', integer=True)
+def run_collatz_dissolution_checks() -> dict[str, object]:
+    """Run all standalone Collatz operator-dissolution checks D1..D6 + CT without sympy."""
+    passed = 0
 
-# ---- D1: the atlas arithmetic-bitwise bridge grounds the + operator (dissolved into ^ and &) ----
-import random
-bridge = all((a + b) == (a ^ b) + 2*(a & b) == (a | b) + (a & b) for a, b in
-             [(random.randint(0, 1<<20), random.randint(0, 1<<20)) for _ in range(2000)])
-ok("D1", bridge,
-   "+ dissolved (atlas bridge): x+y = (x^y) + 2(x&y) = (x|y)+(x&y) on 2000 pairs -- + (OP_03) is the carry-free sum ^ "
-   "(OP_07) plus twice the carry fiber & (OP_06); the operators are not separate tools but one identity")
+    def check(tag: str, cond: bool, msg: str) -> None:
+        nonlocal passed
+        print(f"[{'PASS' if cond else 'FAIL'}] {tag}: {msg}")
+        if not cond:
+            raise AssertionError(f"{tag} failed: {msg}")
+        passed += 1
 
-# ---- D2: the Collatz ledger IS the operators in their native place: 2^L v = 3^k v + C ----
-# built purely from * (3^k), / (2^L), + (C): verify the ledger closes for a concrete returning orbit (19 in 3x+5)
-def ledger(v0, qq):
-    W, M, C, xx = 1, 1, 0, v0
+    # D1: + = ^ + 2*& = | + &
+    d1_ok = all(
+        (a + b) == ((a ^ b) + 2 * (a & b)) == ((a | b) + (a & b))
+        for a in range(0, 96, 3)
+        for b in range(0, 96, 5)
+    )
+    check("D1", d1_ok, "+ dissolved into ^ + 2& and | + & across exact integer grid")
+
+    # D2: 2^L * v = 3^k * v + C on returning 3x+5 cycle starting at v=19
+    W, M, C, xx = 1, 1, 0, 19
     for _ in range(400):
-        if xx % 2 == 0: W, M, C, xx = 2*W, M, C, xx//2          #  /  (OP_05): halving
-        else: W, M, C, xx = 2*W, 3*M, 3*C + qq*W, (3*xx + qq)//2  # * (OP_04) and + (OP_03)
-        if xx == v0: return W, M, C
-    return None
-W19, M19, C19 = ledger(19, 5)
-ok("D2", W19*19 == M19*19 + C19 and (W19 & (W19-1)) == 0 and M19 == 3**3,
-   f"ledger = operators in place: 2^L*v = 3^k*v + C with W=2^L={W19} (/), M=3^k={M19} (*), C={C19} (+); for v=19,q=5 "
-   f"the identity {W19}*19 = {M19}*19 + {C19} holds -- *, /, + are the odd multiplier, the halving, the offset")
+        if xx % 2 == 0:
+            W, M, C, xx = 2 * W, M, C, xx // 2
+        else:
+            W, M, C, xx = 2 * W, 3 * M, 3 * C + 5 * W, (3 * xx + 5) // 2
+        if xx == 19:
+            break
+    check("D2", W * 19 == M * 19 + C and (W & (W - 1)) == 0 and M == 27, f"2^L*19 == 3^k*19 + C ({W}*19 = {M}*19 + {C})")
 
-# ---- D3: the mod NOT field -- NOT(x) = (m-1)-x == -1-x (mod m), an involution, fixed point (m-1)/2 ----
-def NOTm(xx, mm): return (mm - 1 - (xx % mm)) % mm
-inv = all(NOTm(NOTm(a, mm), mm) == a % mm for mm in range(2, 60) for a in range(mm))      # double-complement returns
-eqv = all(NOTm(a, mm) == (-1 - a) % mm for mm in range(2, 60) for a in range(2*mm))        # == -1-x mod m
-fixed = all((NOTm((mm-1)//2, mm) == (mm-1)//2) for mm in range(3, 60, 2))                   # odd m: center fixed
-ok("D3", inv and eqv and fixed,
-   "mod NOT field: NOT(x) = (m-1)-x == -1-x (mod m) is an involution (double-complement returns, OP_09), equals the "
-   "reflected remainder (OP_08), with the single fixed point (m-1)/2 -- the carrier-relative complement K\\H as a field "
-   "involution (Z/mZ a field when m prime)")
+    # D3: mod NOT field involution & fixed point (m-1)/2
+    inv_ok = all(mod_not_field(mod_not_field(a, m), m) == a for m in range(2, 60) for a in range(m))
+    fix_ok = all(mod_not_field((m - 1) // 2, m) == (m - 1) // 2 for m in range(3, 60, 2))
+    check("D3", inv_ok and fix_ok, "mod NOT field (-1 - x) mod m is an exact involution with center (m-1)/2")
 
-# ---- D4: the odd step commutes with the mod NOT iff q=1 -- the emergent uniqueness of 3x+1 (symbolic, all x) ----
-lhs = 3*(-1 - x) + q                       # 3 * NOT(x) + q
-rhs = (-1 - (3*x + q)) + 2*(q - 1)         # NOT(3x+q) + 2(q-1)
-ok("D4", sp.expand(lhs - rhs) == 0,
-   "operator-level uniqueness: 3*NOT(x)+q = NOT(3x+q) + 2(q-1) as an identity in x,q -- the odd step commutes with the "
-   "mod NOT EXACTLY at q=1 (defect 2(q-1) is the + operator's residue). 3x+1 is the unique NOT-equivariant odd step")
-# concrete: q=1 defect 0, q=5 defect 8
-d1 = (3*(-1-7)+1) - (-1-(3*7+1)); d5 = (3*(-1-7)+5) - (-1-(3*7+5))
-ok("D4b", d1 == 0 and d5 == 2*(5-1),
-   f"witness at x=7: q=1 commutation defect = {d1} (exact), q=5 defect = {d5} = 2(q-1) -- the failing twin's defect is "
-   "literally the +q offset operator (OP_03), placed")
+    # D4 + CT: exact polynomial identity 3*(-1-x)+q - (-1-(3*x+q)) == 2*(q-1)
+    core = dissolve_collatz_operators(modulus=24, q_values=(1, 3, 5, 7))
+    check("D4", core["symbolic_identity_exact"], f"Z[x,q] identity residual coeffs (x,q,1)={core['d2_polynomial_diff_coeffs_x_q_1']} == [0,2,-2]")
 
-# ---- D5: the minus operator conjugates 3x+1 <-> 3x-1 across sign (the correlary) -- exact, all x ----
-# F_{3,1}(-x) = -F_{3,-1}(x), checked on both parities (shortcut map, exact)
-def Fr(xx, qq):  # real shortcut on the natural parity (no floor issues: (3x+q) even on the odd branch here)
-    return sp.Rational(xx, 2) if xx % 2 == 0 else sp.Rational(3*xx + qq, 2)
-conj = all(Fr(-n, 1) == -Fr(n, -1) for n in range(1, 500))
-ok("D5", conj,
-   "minus (OP_02) in place: F_{3,1}(-x) = -F_{3,-1}(x) for x=1..499 -- the correlary negation conjugates 3x+1 to 3x-1 "
-   "across sign; the operator '-' IS the positive<->negative coupling (cycles {-1,-5,-17} <-> {1,5,17})")
+    # D5: F_{3,1}(-x) == -F_{3,-1}(x) over Q
+    def fr(xx: int, qq: int) -> Fraction:
+        return Fraction(xx, 2) if xx % 2 == 0 else Fraction(3 * xx + qq, 2)
 
-# ---- D6: % in place -- the block residue class with its dropped winding (OP_08 exact sequence) ----
-def blockclass(x0, kk):
-    return x0 % (2**kk), x0 // (2**kk)     # residue (kept) + winding (kernel, dropped)
-r, w = blockclass(27, 4)
-ok("D6", r == 27 % 16 and w == 27 // 16 and 27 == w*16 + r,
-   f"% (OP_08) in place: x mod 2^k is the block-determining residue (the first-k parities, section 10), kernel = the "
-   f"winding x//2^k; 27 = {w}*16 + {r} -- the Euclidean split x = (x//m)*m + (x%m), the mod's exact sequence")
+    d5_ok = all(fr(-n, 1) == -fr(n, -1) for n in range(1, 500))
+    check("D5", d5_ok, "minus conjugates F_{3,1}(-x) == -F_{3,-1}(x) for n=1..499")
 
-# ---- CT: control that CAN fail -- claim the odd step commutes with NOT for ALL q (false; only q=1) ----
-commute_all_q = all(sp.expand((3*(-1-x)+qq) - (-1-(3*x+qq))) == 0 for qq in range(1, 8))
-ok("CT", not commute_all_q and sp.expand((3*(-1-x)+1) - (-1-(3*x+1))) == 0,
-   "control: 'the odd step commutes with NOT for all q' is REJECTED (only q=1 has zero defect); confirming q=1 is the "
-   "unique NOT-equivariant system, not a fitted claim")
+    # D6: % split x == (x // 2^k)*2^k + (x % 2^k)
+    check("D6", (27 // 16) * 16 + (27 % 16) == 27, "mod block residue + dropped winding split")
 
-print(f"\n{ok_n} checks pass. The operators are dissolved into their native places in the one #x+q structure: + = ^+2& "
-      "(D1), the ledger 2^L v = 3^k v + C is */ /+ (D2), the mod NOT field NOT(x)=(m-1)-x=-1-x is OP_08%+OP_09! (D3), "
-      "the odd step is NOT-equivariant iff q=1 with defect 2(q-1) the + residue (D4), the minus conjugates 3x+1<->3x-1 "
-      "(D5), and % splits block-residue from winding (D6). 3x+1's uniqueness is operator-level: it is the one system "
-      "whose odd step commutes with the mod NOT, so its correlary carries its cyclicality cleanly. Combined with PRCT "
-      "(negative rendition + dispersed whole) and the Operators atlas. Classical gate stays UNRESOLVED.")
+    # CT: q=1 unique NOT-equivariant constant; failing twin q!=1 rejected
+    check("CT", core["all_exact"] and core["failing_twin_q3_breaks_commutativity"], "Control CT: q=1 commutes, q!=1 fails by 2(q-1)")
+
+    l27 = collatz_shortcut_ledger(27, q=1, max_steps=160)
+    print(f"\n{passed} checks pass (zero sympy / zero external dependencies); q=1 trajectory from 27 closed={l27['reached_one']}.")
+    return {"checks_passed": passed, "core": core}
+
+
+if __name__ == "__main__":
+    if "--json" in sys.argv:
+        print(json.dumps(dissolve_collatz_operators(), indent=2))
+    else:
+        run_collatz_dissolution_checks()

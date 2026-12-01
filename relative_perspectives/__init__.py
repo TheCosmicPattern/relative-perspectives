@@ -1,37 +1,90 @@
-"""Relative Perspectives — Parsimonious exact Z/Q front door over `PRCT_TOOL_a1`.
+"""Relative Perspectives — Unified exact Z/Q & Silicon Architecture (`THE ONE`).
 
-Core discipline: test whether Negative Rendition (exclusions, zero-checks, seams) +
-Dispersed Whole Input (co-present views, rest of graph, external roots, full period)
-already determine the positive form before introducing any added topography.
-
-Top-level entrypoints:
-  * `check_topography`     — Anti-Topography Gate on any table, network, root list, periodic shear, or Jacobian
+Organizes all four mutually reproducing axiom Faces + LLMs hardware/bounded-context
+engines around one double-entry `ObservationPacket(FOR, AFT, UN -> WHOLE)`:
+  * `analyze(payload)`     — Single unified Push/Pop analyzer across every modality
+  * `showcase()`           — End-to-end demonstration of THE ONE at maximum potential
+  * `check_topography`     — Anti-Topography Gate on tables, networks, roots, shear, or maps
   * `audit_anti_topography` — Full 5-witness + genuine-obstruction failing-twin audit
   * `unfold` / `cowork`    — Sequential residual-product unfolding & auto-routing
-  * `verify_all`           — Run all 66 exact Z/Q verification suites
+  * `verify_all`           — Run all 74 exact Z/Q verification suites
 
-Four Face namespaces (lean operational surface; all 91 curated functions remain directly in `PRCT_TOOL_a1`):
-  * `tables`   (Face I)   * `discrete` (Face II)   * `geometry` (Face III)   * `closure`  (Face IV)
+Clean modular namespaces:
+  * `tables`   (Face I)   * `discrete` (Face II)  * `geometry` (Face III)
+  * `closure`  (Face IV)  * `silicon`  (LLMs)     * `one`      (THE ONE)
 """
 from __future__ import annotations
 
-from PRCT_TOOL_a1 import (
+from typing import Optional, Sequence
+
+from . import closure, discrete, geometry, one, silicon, tables, verify
+from ._core import (
     PRCTInputError,
     PRCTResourceLimit,
+    lookup_glossary as glossary,
+)
+from .closure import (
     audit_anti_topography_principle as audit_anti_topography,
     check_topography_necessity as check_topography,
-    cowork_auto_pipeline as cowork,
-    lookup_glossary as glossary,
-    main as cli_main,
-    reveal_from_nots_and_nts as unfold,
-    run_self_test as verify_all,
 )
-from . import closure, discrete, geometry, tables
+from .discrete import (
+    collatz_shortcut_ledger,
+    dissolve_collatz_operators,
+    mod_not_field,
+)
+from .one import (
+    CarrierKind,
+    ObservationPacket,
+    PRCTCarrier,
+    PRCTSwissMultitool,
+    PRCTWhole,
+    Persistence,
+    analyze,
+    cowork_auto_pipeline as cowork,
+    reveal_from_nots_and_nts as unfold,
+    showcase,
+)
+from .silicon import (
+    BoundedContextEngine,
+    ExactDotF40,
+    GF16ZeroByteECC,
+    GapNotSpaceCodec,
+    MersenneTessLocalizer,
+    Wind13Codec,
+    audit_carrier_bias,
+)
+from .verify import run_self_test as verify_all
 
-__version__ = "1.0.0"
+
+def cli_main(argv: Optional[Sequence[str]] = None) -> int:
+    """Lazy CLI entrypoint avoiding eager submodule import before `-m relative_perspectives.cli`."""
+    from .cli import main
+
+    return main(argv)
+
+
+__version__ = "2.0.0"
 
 __all__ = [
     "__version__",
+    "analyze",
+    "showcase",
+    "ObservationPacket",
+    "CarrierKind",
+    "Persistence",
+    "BoundedContextEngine",
+    "ExactDotF40",
+    "GF16ZeroByteECC",
+    "GapNotSpaceCodec",
+    "MersenneTessLocalizer",
+    "Wind13Codec",
+    "audit_carrier_bias",
+    "dissolve_collatz_operators",
+    "mod_not_field",
+    "collatz_shortcut_ledger",
+    "PRCTCarrier",
+    "PRCTSwissMultitool",
+    "PRCTWhole",
     "check_topography",
     "audit_anti_topography",
     "unfold",
@@ -43,6 +96,9 @@ __all__ = [
     "discrete",
     "geometry",
     "closure",
+    "silicon",
+    "one",
+    "verify",
     "PRCTInputError",
     "PRCTResourceLimit",
 ]
