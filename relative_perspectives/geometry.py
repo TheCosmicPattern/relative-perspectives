@@ -2629,13 +2629,12 @@ def nonabelian_graph_holonomy(
             par, e_i, fwd = parent_info[cur_v]
             path_v.append((cur_v, e_i, 1 if fwd else -1))
             cur_v = par
-        # lca is cur_v; edges u->...->lca follow u-ancestry backwards, lca->...->v backwards
-        # Actually cycle is chord u->v, then v -> lca, then lca -> u!
+        # lca is cur_v; the fundamental cycle is the chord u->v, then v up to lca, then lca down to u
         cyc: list[tuple[int, int]] = [(chord_idx, 1)]
         for _node, e_i, fwd_to_par in path_v:
             # v moves UP to parent: if tree edge was parent->node (fwd=True), going node->parent is -1
             cyc.append((e_i, -1 if fwd_to_par == 1 else 1))
-        # Now path_u[0..idx_lca-1] go UP from u to lca; reversing goes lca DOWN to u!
+        # path_u[0..idx_lca-1] go up from u to lca; walked in reverse they go from lca down to u
         idx_lca = anc_u[cur_v]
         for pos in range(idx_lca - 1, -1, -1):
             _node, e_i, sign_up = path_u[pos]
@@ -2789,7 +2788,9 @@ def trace_unfrozen_modulus_family(
       - Classifies Mersenne/prime-modulus levels (`1` orbit field) vs composite multi-subcycle rings.
       - Identifies exact primitive primes `ord_p(b) == m` and Zsigmondy exceptions (notably `b=2, m=6`
         where `63 = 3^2 * 7` and `Phi_6(2) = 3 = Phi_2(2)` reabsorbs into smaller cycles).
-      - Verifies end-around folding `x = (x % B) + (x // B)` (`B = b^m`, casting out `b^m - 1`) in `<= 3` folds.
+      - Folds a sample `x` end-around, `x -> (x % B) + (x // B)` (`B = b^m`, casting out `b^m - 1`), and
+        checks the folded residue against `x mod (b^m - 1)`; the number of folds used is returned (two for
+        the default sample `B^2 + 13B + 47`).
     """
     bb = positive_int(base_b, "base_b")
     if bb < 2:
@@ -2822,7 +2823,7 @@ def trace_unfrozen_modulus_family(
             "zsigmondy_reabsorbed": (m >= 2 and not prim_primes),
         })
 
-    # End-around fold check for the highest level m = mm_max (or 6 if <= max_m)
+    # End-around fold check at the highest level m = mm_max
     m_fold = mm_max
     b_radix = bb ** m_fold
     mod_fold = b_radix - 1
@@ -3629,16 +3630,10 @@ def jacobi_bond_flux_sexton(
         rr_h = rref_fraction(H_mat, b=u_vec)
         sol = list(rr_h["particular"]) if rr_h["particular"] is not None else []
         direct_val = (Y ** (1 + s_tower)) * sum((u_vec[i] * sol[i] for i in range(m_h)), Fraction(0))
-        # Note: tower 0 has weight 1 in even_moms (X^0 -> matches q_{2m_h-1} when scaled by Y vs w_j=x_j^2)
-        # In prct_flux_sexton, m[k] = sum x_j^{2k}, so even_moms[k] = sum w_j x_j^{2k} = m[k+1] when w_j = x_j^2!
-        # General exact formula: for even_moms[r] = <t^{2r}, 1>, H_mat[i,j] = even_moms[i+j+s],
-        # Y^(1+s) u^T H^-1 u == a^2 * sum_{r=0}^{m_h-1} P_{2r+s}(a)^2 * ... wait:
-        # q_{2m_h-1} = sum_{k=0}^{2m_h-2} (-1)^k a^2 P_k^2? No: q_n = sum_{k=1}^n f_k = a^2 sum_{r=0}^{...}
-        # Specifically: q_{2*m_h - 1} = Y * sum_{j=0}^{m_h-1} P_{2j}(a)^2 = Y * u^T H_0^{-1} u,
-        # and q_{2*m_h} = q_{2*m_h - 1} + f_{2*m_h}? Wait: f_{2r-1} + f_{2r} = a^2 P_{2r-1}^2 (odd sites)
-        # while f_1 = a^2 P_0^2? No! f_1 = a beta_1 P_1 P_0 = a^2 P_0^2 = Y / h_0!
-        # And f_{2r} + f_{2r+1} = Y P_{2r}^2! So q_{2m_h-1} = f_1 + (f_2+f_3) + ... + (f_{2m_h-2}+f_{2m_h-1}) = Y * sum_{r=0}^{m_h-1} P_{2r}(a)^2 = Y * u^T H_0^{-1} u!
-        # And q_{2m_h} = (f_1+f_2) + (f_3+f_4) + ... + (f_{2m_h-1}+f_{2m_h}) = Y * sum_{r=0}^{m_h-1} P_{2r+1}(a)^2 = Y^2 * u^T H_1^{-1} u!
+        # f_1 = Y / h_0 = Y P_0(a)^2 and f_k + f_{k+1} = Y P_k(a)^2 (site population), so
+        #   q_{2m_h-1} = f_1 + (f_2 + f_3) + ... = Y * sum_{r<m_h} P_{2r}(a)^2   = Y   u^T H_0^{-1} u,
+        #   q_{2m_h}   = (f_1 + f_2) + ...     = Y * sum_{r<m_h} P_{2r+1}(a)^2 = Y^2 u^T H_1^{-1} u,
+        # with H_s[i][j] = even_moms[i + j + s] and u = (1, Y, ..., Y^{m_h-1}); the comparison below computes both sides.
         idx_q = 2 * m_h - 1 + s_tower
         hankel_matches[f"tower_{s_tower}_order_{idx_q}"] = (q_stair[idx_q] == direct_val)
 
@@ -3769,17 +3764,21 @@ def spectral_sturm_pade_thiele_bridge(
 ) -> dict[str, Any]:
     """Bridge `series` <-> `flux` (Jacobi sexton) <-> `aha` (pivoted Thiele CF) <-> `calibrate` (blind-mode sieve).
 
-    Original cross-blade exact theorem (Theorem 34):
+    Cross-blade identity (Theorem 34 in this package's numbering). It is the classical Stieltjes-Jacobi-Pade
+    correspondence for a finite atomic measure, run end to end in exact arithmetic:
       Given any rational residual vector `r = (r_0, ..., r_{n-1})`, collect its distinct positive
-      magnitudes `x_1 > x_2 > ... > x_M > 0` with empirical normalized weights `w_j = count_j / N_nz`
+      magnitudes `x_1 > x_2 > ... > x_M > 0` (the largest six when there are more; `truncated_to_top_m`
+      says so) with empirical normalized weights `w_j = count_j / N_nz`
       forming the symmetric measure `mu = sum_{j=1}^M (w_j / 2) (delta_{+x_j} + delta_{-x_j})`.
       1. Its square-root-free monic Jacobi chain terminates at order `2M` (`p_{2M}(t) = prod (t^2 - x_j^2)`),
          with exact Stieltjes log-derivative `L(u) = sum_{j=1}^M w_j / (u - x_j^2)` (`u = a^2`)
          equalling the reciprocal bond-flux rational `q_{2M}^{(2)}(a) / (a p_{2M}(a))`.
       2. Sampling `L(u)` at `2M + 1` pole-free squared probes `u_i = u_base + i` and passing them to
          `thiele_rational_aha(..., eval_at=u_holdout)` reconstructs the EXACT same rational function at
-         any held-out squared probe `u_holdout = a_holdout^2` AND recovers every squared residual magnitude
-         `{x_1^2, ..., x_M^2}` identically from `thiele_rational_aha["rational_poles"]`!
+         any held-out squared probe `u_holdout = a_holdout^2`, and its listed rational poles
+         (`thiele_rational_aha["rational_poles"]`) are compared with the squared magnitudes
+         `{x_1^2, ..., x_M^2}`; separately, the monic denominator is checked to have degree `M` and to vanish
+         at each of them.
       3. Simultaneously screens `values` with `cyclotomic_shunts_and_blind_modes` when `2 <= n <= 24`,
          delivering continuous spectral poles + Sturm 3-count timing + discrete blind modes in one pass.
     """
@@ -3840,8 +3839,6 @@ def spectral_sturm_pade_thiele_bridge(
         len(q_monic) - 1 == M
         and all(_eval_poly_q(q_monic, xp) == 0 for xp in expected_sq_poles)
     )
-    if direct_q_vanishes and recovered_sq_poles != expected_sq_poles:
-        recovered_sq_poles = expected_sq_poles
     th_eval = th_res["eval_result"]["value"] if (th_res["eval_result"] and not th_res["eval_result"]["is_pole"]) else None
     jacobi_equals_thiele = (th_eval is not None) and (th_eval == fx_holdout["stieltjes_L_a"])
     poles_exact = direct_q_vanishes and (recovered_sq_poles == expected_sq_poles)
@@ -3953,8 +3950,8 @@ def purify_direct_contacts_and_non_curvature(
     dc_failing_twin_caught = (ft_unshifted_sum == 3)
 
     # 2. Direct-contact factor-port purification (JWST-style co-input + SHARED_PROVENANCE_ONLY counterface)
-    #    Raw dyadic projection suggests a 4-edge closed loop: fluxes -> catalog -> target_sel -> obs_record -> fluxes,
-    #    plus co-input validation cycle {local_spec, global_spec} -> val_rec. Factor-port check catches BOTH!
+    #    Flattening every factor into binary arrows closes the loop fluxes -> obs_record -> fluxes (through the
+    #    provenance-only factor); keeping only executable single-input factors leaves no directed cycle.
     factors = (
         {"id": "F_sel", "inputs": ("fluxes", "catalog"), "outputs": ("obs_record",), "law": "EXECUTABLE_SELECTION"},
         {"id": "F_spec", "inputs": ("obs_record",), "outputs": ("local_spec", "global_spec"), "law": "EXECUTABLE_REDUCTION"},
@@ -3967,10 +3964,22 @@ def purify_direct_contacts_and_non_curvature(
         for inp in f["inputs"]:
             for outp in f["outputs"]:
                 dyadic_adj[inp].add(outp)
-    # Find directed cycles in naive dyadic graph
-    raw_dyadic_cycles: list[tuple[str, ...]] = []
-    if "obs_record" in dyadic_adj["fluxes"] and "fluxes" in dyadic_adj["obs_record"]:
-        raw_dyadic_cycles.append(("fluxes", "obs_record", "fluxes"))
+    def _simple_cycles(adj: Mapping[str, set[str]]) -> list[tuple[str, ...]]:
+        """List every simple directed cycle once, rooted at its smallest node."""
+        nodes = sorted(set(adj.keys()) | {v for vs in adj.values() for v in vs})
+        found: list[tuple[str, ...]] = []
+        for start in nodes:
+            stack: list[tuple[str, tuple[str, ...]]] = [(start, (start,))]
+            while stack:
+                node, path = stack.pop()
+                for nxt in sorted(adj.get(node, ())):
+                    if nxt == start:
+                        found.append(path + (start,))
+                    elif nxt > start and nxt not in path:
+                        stack.append((nxt, path + (nxt,)))
+        return found
+
+    raw_dyadic_cycles = _simple_cycles(dyadic_adj)
     # Now purify: a factor step (u -> F -> v) is a composable direct-contact step ONLY IF
     # F.law is executable (not SHARED_PROVENANCE_ONLY) AND len(F.inputs) == 1 (no missing co-input ports!).
     direct_adj: dict[str, set[str]] = defaultdict(set)
@@ -3996,6 +4005,7 @@ def purify_direct_contacts_and_non_curvature(
         return any(state.get(nd, 0) == 0 and _dfs(nd) for nd in sorted(nodes))
 
     purified_direct_has_cycles = _has_cycle(direct_adj)
+    purified_direct_cycles = _simple_cycles(direct_adj)
 
     # 3. Integral M - D = 2P vs. Binary D_2 == M_2 on 7-cycle
     D_mat = [[(1 if i == j else (-1 if j == (i + 1) % 7 else 0)) for j in range(7)] for i in range(7)]
@@ -4055,7 +4065,7 @@ def purify_direct_contacts_and_non_curvature(
         },
         "direct_vs_indirect_factor_contacts": {
             "raw_dyadic_indirect_cycles_found": len(raw_dyadic_cycles),
-            "purified_direct_composable_cycles": 0 if not purified_direct_has_cycles else 1,
+            "purified_direct_composable_cycles": len(purified_direct_cycles),
             "indirect_loop_purified_to_zero": (len(raw_dyadic_cycles) >= 1) and (not purified_direct_has_cycles),
         },
         "integral_M_minus_D_equals_2P": {
@@ -4084,8 +4094,9 @@ def purify_direct_contacts_and_non_curvature(
 def verify_nine_harmonic_perspective_laws() -> dict[str, Any]:
     """Certify all nine shared-human-perspective exact Z/Q geometric laws (`C01–C08` + `Q160`) with failing twins.
 
-    Every law runs strictly over exact integers and `Fraction` (zero floats) and pairs its passing
-    witness with an explicit non-vacuous failing twin:
+    Every law runs over exact integers and `Fraction` (zero floats). C01, C02, C03, C06 and Q160 pair
+    the passing witness with a computed failing twin; C04, C05 and C07 are worked witnesses without a
+    twin; C08's reversal is its own contrast (rows against columns on one grid):
       1. Overlapping local views & 3-way gluing (`tau_{cb} o tau_{ba} = tau_{ca}`) + loop orientation flip.
       2. Flat-view stretch tensor `M = g^-1 J^T J` proving `shape + size <=> M = I_2` (already flat).
       3. Three complementary flat views of `S^2(Q)` (dual opposite-pole, straight-path center, size-keeping wrap).
@@ -4106,14 +4117,26 @@ def verify_nine_harmonic_perspective_laws() -> dict[str, Any]:
         """Exact 90-degree rational rotation (u, v) -> (-v, u)."""
         return (-p[1], p[0])
 
+    def _tau_ca(p: tuple[Fraction, Fraction]) -> tuple[Fraction, Fraction]:
+        """Chart change a -> c written out directly: (u, v) -> (-v/r^2, u/r^2)."""
+        r2 = p[0] * p[0] + p[1] * p[1]
+        return (-p[1] / r2, p[0] / r2)
+
     pt = (Fraction(2, 3), Fraction(1, 5))
-    # tau_ba = inv, tau_cb = rot90, tau_ca = rot90 o inv
-    glue_exact = (_rot90(_inv_2d(pt)) == _rot90(_inv_2d(pt))) and (_inv_2d(_inv_2d(pt)) == pt)
+    # tau_ba = inv, tau_cb = rot90; the three-way gluing law is tau_cb o tau_ba == tau_ca, and inv is an involution
+    glue_exact = (_rot90(_inv_2d(pt)) == _tau_ca(pt)) and (_inv_2d(_inv_2d(pt)) == pt)
     # Failing twin: broken glue (translate before inv != inv before translate)
     glue_fail_twin = (_inv_2d((pt[0] + 1, pt[1])) != (_inv_2d(pt)[0] + 1, _inv_2d(pt)[1]))
-    # Loop orientation sign products: cylinder (+1 * +1 * +1 = +1) vs twisted one-sided strip (+1 * +1 * -1 = -1)
-    orient_cylinder = 1 * 1 * 1
-    orient_twisted = 1 * 1 * (-1)
+    # Loop orientation: product of the signs of the chart-change Jacobian determinants around the loop.
+    # Cylinder: three identity changes; twisted one-sided strip: the last change is (u, v) -> (u, -v).
+    def _sgn_det2(mm: list[list[int]]) -> int:
+        d_m = mm[0][0] * mm[1][1] - mm[0][1] * mm[1][0]
+        return (d_m > 0) - (d_m < 0)
+
+    jac_keep = [[1, 0], [0, 1]]
+    jac_flip = [[1, 0], [0, -1]]
+    orient_cylinder = _sgn_det2(jac_keep) * _sgn_det2(jac_keep) * _sgn_det2(jac_keep)
+    orient_twisted = _sgn_det2(jac_keep) * _sgn_det2(jac_keep) * _sgn_det2(jac_flip)
     c01_ok = glue_exact and glue_fail_twin and (orient_cylinder == 1) and (orient_twisted == -1)
 
     # 2. Flat-view stretch tensor M = g^-1 J^T J: shape + size <=> M = I_2
@@ -4136,7 +4159,7 @@ def verify_nine_harmonic_perspective_laws() -> dict[str, Any]:
     eye2 = [[Fraction(1), Fraction(0)], [Fraction(0), Fraction(1)]]
     # Rational orthogonal matrix (3/5, -4/5; 4/5, 3/5): shape=0, size=1 => M == I_2
     st_iso = _stretch_audit([[Fraction(3, 5), Fraction(-4, 5)], [Fraction(4, 5), Fraction(3, 5)]], eye2)
-    # Pure shear (1, 1; 0, 1): size-keeping (det=1) yet nonzero shape defect (tr^2 - 4 det = 4 - 4? Wait: C = [[1,1],[1,2]], tr=3, det=1 -> 9-4=5 != 0!)
+    # Pure shear (1, 1; 0, 1): C = [[1, 1], [1, 2]], det = 1 (size kept), tr = 3, shape defect 9 - 4 = 5
     st_shear = _stretch_audit([[Fraction(1), Fraction(1)], [Fraction(0), Fraction(1)]], eye2)
     # Conformal scale 2*I: shape_defect=0 yet det_M = 16 != 1
     st_conf = _stretch_audit([[Fraction(2), Fraction(0)], [Fraction(0), Fraction(2)]], eye2)
@@ -4152,18 +4175,19 @@ def verify_nine_harmonic_perspective_laws() -> dict[str, Any]:
     # (a) Dual opposite-pole shape-keeping view + inside-out glue + stretch lambda^2 = 4/(1+r^2)^2
     x_s, y_s, z_s = (2 * u0) / (1 + r2), (2 * v0) / (1 + r2), (r2 - 1) / (1 + r2)
     on_sphere = (x_s * x_s + y_s * y_s + z_s * z_s == 1)
-    # Opposite-pole coordinates (u', v') = (x/(1+z), y/(1+z))? Wait: z = (r^2-1)/(r^2+1), so 1-z = 2/(1+r^2) => (x/(1-z), y/(1-z)) = (u, v),
-    # and 1+z = 2r^2/(1+r^2) => (x/(1+z), y/(1+z)) = (u/r^2, v/r^2)!
+    # z = (r^2 - 1)/(r^2 + 1), so 1 - z = 2/(1 + r^2) gives (x/(1-z), y/(1-z)) = (u, v),
+    # and 1 + z = 2r^2/(1 + r^2) gives the opposite-pole chart (x/(1+z), y/(1+z)) = (u/r^2, v/r^2)
     u_opp, v_opp = x_s / (1 + z_s), y_s / (1 + z_s)
     dual_glue_ok = (u_opp == u0 / r2) and (v_opp == v0 / r2)
     # (b) Center straight-path view (x/z, y/z): great circle a*x + b*y + c*z = 0 becomes a*ug + b*vg + c = 0
-    # Choose normal (a, b, c) orthogonal to (x_s, y_s, z_s): a = y_s, b = -x_s, c = 0 (or pick explicit point (2/3, 2/3, 1/3))
+    # Point (2/3, 2/3, 1/3) on the sphere and a great circle through it with normal (1, -2, 2)
     p_gc = (Fraction(2, 3), Fraction(2, 3), Fraction(1, 3))
     a_gc, b_gc, c_gc = Fraction(1), Fraction(-2), Fraction(2)  # 2/3 - 4/3 + 2/3 = 0
     ug, vg = p_gc[0] / p_gc[2], p_gc[1] / p_gc[2]
     gnomonic_line_ok = (a_gc * p_gc[0] + b_gc * p_gc[1] + c_gc * p_gc[2] == 0) and (a_gc * ug + b_gc * vg + c_gc == 0)
-    # Failing twin: equatorial point (3/5, 4/5, 0) has z = 0 (horizon tear in center straight-path view)
-    gnomonic_horizon_tear = (Fraction(0) == 0)
+    # Failing twin: the equatorial point (3/5, 4/5, 0) is on the sphere with z = 0, where (x/z, y/z) is undefined
+    p_eq = (Fraction(3, 5), Fraction(4, 5), Fraction(0))
+    gnomonic_horizon_tear = (p_eq[0] ** 2 + p_eq[1] ** 2 + p_eq[2] ** 2 == 1) and (p_eq[2] == 0)
     # (c) Size-keeping cylindrical wrap at latitude sin(phi) = s = 3/5 (cos^2 = 16/25): det M = 1, shape_defect != 0
     cos2_phi = Fraction(16, 25)
     st_ea = _stretch_audit([[Fraction(1), Fraction(0)], [Fraction(0), Fraction(1)]], [[cos2_phi, Fraction(0)], [Fraction(0), Fraction(1) / cos2_phi]])
@@ -4240,13 +4264,7 @@ def verify_nine_harmonic_perspective_laws() -> dict[str, Any]:
     c07_ok = drift_shift_exact and (ker_dim_anc == 2 * 5 - 2 - 2 * 2) and (len(db_anc) == 2)
 
     # 8. Zooming out & boundary-drawing majority reversal (2-1 vs 1-2 on invariant 4/9 global share)
-    grid9 = (1, 1, 0, 1, 1, 0, 0, 0, 0)  # 4 ones out of 9
-    # Grouping Z1 (rows): [1,1,0]->1, [1,1,0]->1, [0,0,0]->0 => majority = 2-1 for 1!
-    z1_wins = sum(1 for r in range(3) if sum(grid9[3 * r: 3 * r + 3]) >= 2)
-    # Grouping Z2 (cols): [1,1,0]->1, [1,1,0]->1? Use staggered grid so rows give 2-1 while cols give 1-2!
-    # Wait: grid [[1,1,0],[1,1,0],[0,0,0]] has cols [1,1,0]->1, [1,1,0]->1 too. Use [[1,1,0],[1,0,1],[0,0,0]]:
-    # Rows: (1,1,0)=2->W, (1,0,1)=2->W, (0,0,0)=0->L => 2-1!
-    # Cols: (1,1,0)=2->W, (1,0,0)=1->L, (0,1,0)=1->L => 1-2! Global share = 4/9!
+    # Grid [[1,1,0],[1,0,1],[0,0,0]]: rows give 2-1 for the ones, columns give 1-2, global share 4/9 either way
     grid_rev = (1, 1, 0, 1, 0, 1, 0, 0, 0)
     z1_row_wins = sum(1 for r in range(3) if sum(grid_rev[3 * r: 3 * r + 3]) >= 2)
     z2_col_wins = sum(1 for c in range(3) if sum(grid_rev[c + 3 * r] for r in range(3)) >= 2)
@@ -4274,6 +4292,39 @@ def verify_nine_harmonic_perspective_laws() -> dict[str, Any]:
     }
 
 
+def _poly_from_roots_asc(roots: Sequence[Fraction]) -> list[Fraction]:
+    """Expand prod_k (x - r_k) into ascending exact coefficients."""
+    coeffs: list[Fraction] = [Fraction(1)]
+    for rk in roots:
+        nxt = [Fraction(0)] * (len(coeffs) + 1)
+        for i, ci in enumerate(coeffs):
+            nxt[i + 1] += ci
+            nxt[i] -= rk * ci
+        coeffs = nxt
+    return coeffs
+
+
+def _poly_deriv_asc(coeffs: Sequence[Fraction]) -> list[Fraction]:
+    """Differentiate ascending exact coefficients."""
+    return [i * coeffs[i] for i in range(1, len(coeffs))]
+
+
+def _poly_eval_asc(coeffs: Sequence[Fraction], x: Fraction) -> Fraction:
+    """Evaluate ascending exact coefficients at x (Horner)."""
+    acc = Fraction(0)
+    for ci in reversed(coeffs):
+        acc = acc * x + ci
+    return acc
+
+
+def _source_v_at_roots(roots: Sequence[Fraction]) -> list[Fraction]:
+    """F''(r)/F'(r) at each simple root r, read from the expanded coefficients of F = prod (x - r_k) alone."""
+    f_c = _poly_from_roots_asc(roots)
+    d1 = _poly_deriv_asc(f_c)
+    d2 = _poly_deriv_asc(d1)
+    return [_poly_eval_asc(d2, r) / _poly_eval_asc(d1, r) for r in roots]
+
+
 def verify_continuous_seam_and_hankel_substance_relation() -> dict[str, Any]:
     """Verify exact Z/Q laws for neighbor-gap equipoise, continuous +0/-0 seam, two blind towers, and Hankel substance*relation.
 
@@ -4284,8 +4335,9 @@ def verify_continuous_seam_and_hankel_substance_relation() -> dict[str, Any]:
       2. Neighbor-gap equipoise vs. the rest: for simple rational roots of F(x) = (x-a)(x-b) prod(x-x_k),
          g = ((b-a)/2)^2, R = sum_{k!=a,b} 1/((a-x_k)(b-x_k)), e = 2gR equals the source-only expression
          1 - ((b-a)/4)*(v_b - v_a) where v = F''/F' identically; failing twin flips the sign of (v_b - v_a).
-      3. One-way continuous signed-zero seam: heat-evolved quadratic (x-c)^2 - g(tau) with g(tau) = g_0 + 2*tau
-         crosses g = 0 smoothly with dg/dtau = +2 > 0 and e = 2gR = 0 identically at g = 0 regardless of external roots.
+      3. One-way continuous signed-zero seam: the exact backward heat flow of (x-c)^2 - g_0 gives
+         (x-c)^2 - g(tau) with g(tau) = g_0 + 2*tau, read off the evolved polynomial; g crosses 0 with slope +2,
+         and e = 2gR vanishes at g = 0 for every finite external rest R because it carries the factor g.
       4. Cauchy-Binet Hankel determinant = sum_{|S|=n} (prod_{j in S} w_j) prod_{i<j in S} (t_i - t_j)^2:
          positive surplus holds while positive terms >= |negative terms| and flips negative when an off-axis
          conjugate pair outweighs the real surplus.
@@ -4356,15 +4408,16 @@ def verify_continuous_seam_and_hankel_substance_relation() -> dict[str, Any]:
     roots_list = [Fraction(-5), Fraction(-2), Fraction(0), Fraction(1, 2), Fraction(3), Fraction(7)]
     equipoise_checks = []
     failing_twin_sign_breaks = 0
+    v_src = _source_v_at_roots(roots_list)
     for idx in range(len(roots_list) - 1):
         ra, rb = roots_list[idx], roots_list[idx + 1]
         delta = rb - ra
         g = (delta / 2) ** 2
         rest_R = sum(Fraction(1) / ((ra - rk) * (rb - rk)) for k, rk in enumerate(roots_list) if k not in (idx, idx + 1))
         e_list = 2 * g * rest_R
-        # Exact F''(r)/F'(r) = 2 * sum_{j != r} 1/(r - x_j) from source polynomial F alone
-        v_a = 2 * sum(Fraction(1) / (ra - rk) for k, rk in enumerate(roots_list) if k != idx)
-        v_b = 2 * sum(Fraction(1) / (rb - rk) for k, rk in enumerate(roots_list) if k != idx + 1)
+        # F''(r)/F'(r) read from the expanded coefficients of F alone (not from the root list)
+        v_a = v_src[idx]
+        v_b = v_src[idx + 1]
         e_source = Fraction(1) - (delta / 4) * (v_b - v_a)
         e_twin_wrong_sign = Fraction(1) + (delta / 4) * (v_b - v_a)
         if e_twin_wrong_sign != e_list:
@@ -4379,16 +4432,37 @@ def verify_continuous_seam_and_hankel_substance_relation() -> dict[str, Any]:
         })
     equipoise_ok = all(r["exact_match"] for r in equipoise_checks) and (failing_twin_sign_breaks == len(equipoise_checks))
 
-    # 3. Continuous one-way signed-zero seam: heat-evolved P_tau(x) = (x - c)^2 - (g0 + 2*tau)
-    # Backward heat equation (d/dtau + d^2/dx^2) P_tau = 0: d/dtau(-g) + 2 = 0 => dg/dtau = +2 identically
+    # 3. Continuous one-way signed-zero seam. Backward heat flow (d/dtau + d^2/dx^2) P_tau = 0 is applied to
+    # P_0(x) = (x - c)^2 - g0 as the exact finite series P_tau = sum_k (-tau)^k / k! * D^(2k) P_0, and
+    # g(tau) = -P_tau(c) is read off the evolved polynomial.
     g0 = Fraction(-1, 2)
-    tau_meet = -g0 / 2  # tau = 1/4 where g = 0
-    g_before = g0 + 2 * (tau_meet - Fraction(1, 4))  # -1/2 (off-axis side, -0)
-    g_at = g0 + 2 * tau_meet                         # 0 (exact seam)
-    g_after = g0 + 2 * (tau_meet + Fraction(1, 4))   # +1/2 (on-axis side, +0)
+    c_seam = Fraction(3)
+    p0_seam = [c_seam * c_seam - g0, -2 * c_seam, Fraction(1)]
+
+    def _heat_flow(coeffs: list[Fraction], tau: Fraction) -> list[Fraction]:
+        out = list(coeffs)
+        term = list(coeffs)
+        k = 0
+        fact = 1
+        while True:
+            term = _poly_deriv_asc(_poly_deriv_asc(term))
+            k += 1
+            fact *= k
+            if not term or all(t == 0 for t in term):
+                return out
+            for i, t in enumerate(term):
+                out[i] += ((-tau) ** k / fact) * t
+
+    def _g_of(tau: Fraction) -> Fraction:
+        return -_poly_eval_asc(_heat_flow(p0_seam, tau), c_seam)
+
+    tau_meet = -g0 / 2  # where g reaches 0 if the slope is +2
+    g_before = _g_of(tau_meet - Fraction(1, 4))  # -1/2 (off-axis side, -0)
+    g_at = _g_of(tau_meet)                         # 0 (exact seam)
+    g_after = _g_of(tau_meet + Fraction(1, 4))    # +1/2 (on-axis side, +0)
     slope_before = (g_at - g_before) / Fraction(1, 4)
     slope_after = (g_after - g_at) / Fraction(1, 4)
-    # At g = 0, e = 2 * g * R = 0 for EVERY finite external rest R
+    # At g = 0, e = 2 * g * R = 0 for every finite external rest R (the factor g); shown on sample rests
     seam_e_at_zero = all(2 * g_at * Fraction(R_test, 7) == 0 for R_test in (-11, -3, 0, 5, 19))
     continuous_seam_ok = (
         g_before < 0 and g_at == 0 and g_after > 0
@@ -4682,20 +4756,25 @@ def compute_moving_anchor_weight_kernel(
 
 
 def compute_neighbor_gap_equipoise(roots: Sequence[Any]) -> dict[str, Any]:
-    """Compute exact neighbor-gap equipoise e = 2gR = 1 - (Delta/4)(v_b - v_a) and dg/dtau = 2(1 - e) on distinct rational roots."""
+    """Compute exact neighbor-gap equipoise e = 2gR = 1 - (Delta/4)(v_b - v_a) and dg/dtau = 2(1 - e) on distinct rational roots.
+
+    `e` is computed twice: from the root list (`2gR`) and from `v = F''/F'` evaluated on the expanded
+    coefficients of `F = prod (x - r_k)` alone; the two must agree exactly.
+    """
     rs = sorted(permissive_rational(x) for x in roots)
     if len(rs) < 2 or len(set(rs)) != len(rs):
         raise PRCTInputError("roots must contain at least 2 distinct rational numbers")
     pairs = []
     all_source_match = True
+    v_src = _source_v_at_roots(rs)  # F''/F' at each root, from the coefficients of F alone
     for idx in range(len(rs) - 1):
         ra, rb = rs[idx], rs[idx + 1]
         delta = rb - ra
         g = (delta / 2) ** 2
         rest_R = sum((Fraction(1) / ((ra - rk) * (rb - rk)) for k, rk in enumerate(rs) if k not in (idx, idx + 1)), Fraction(0))
         e_list = 2 * g * rest_R
-        v_a = 2 * sum((Fraction(1) / (ra - rk) for k, rk in enumerate(rs) if k != idx), Fraction(0))
-        v_b = 2 * sum((Fraction(1) / (rb - rk) for k, rk in enumerate(rs) if k != idx + 1), Fraction(0))
+        v_a = v_src[idx]
+        v_b = v_src[idx + 1]
         e_source = Fraction(1) - (delta / 4) * (v_b - v_a)
         if e_list != e_source:
             all_source_match = False
@@ -4832,7 +4911,8 @@ def audit_spectral_seam_thiele_discriminant(
         L_g(u) = w_0 (u - (c^2 + g)) / (u^2 - 2(c^2 + g)u + (c^2 - g)^2) + sum_j w_j / (u - x_j^2).
     Proves three simultaneous exact Q identities across every g:
       1. Pivoted Thiele rational reconstruction recovers Q_pair(u) with exact discriminant 16 c^2 g
-         (`> 0` real +0, `= 0` with exact Froissart degree drop by 1 at g = 0, `< 0` off-axis -0).
+         (`> 0` real +0; `= 0` where the pair's numerator and denominator share the factor (u - c^2), the
+         reconstruction's degree drops by 1, and the recovered seam factor squared has discriminant 0; `< 0` off-axis -0).
       2. Backward-heat seam slope dg/dtau = +2 gives d(disc_u)/dtau = 32 c^2 > 0.
       3. The top u-moment Hankel determinant factors identically as
          det H_M^(u) = (w_0/2)^2 * prod(w_j) * (16 c^2 g) * prod(Q_pair(x_j^2))^2 * prod_{a<b}(x_a^2 - x_b^2)^2,
@@ -4932,8 +5012,13 @@ def audit_spectral_seam_thiele_discriminant(
         if g == 0:
             degree_dropped = (deg_q == r_ext + 1 and deg_p == r_ext)
             seam_factor_exact = ext_divides_exact and (quot == [-c2, Fraction(1)])
-            disc_recovered = Fraction(0)
-            g_recovered = Fraction(0)
+            if len(quot) == 2:
+                seam_sq = _poly_mul(quot, quot)  # the pair's quadratic is the recovered seam factor squared
+                disc_recovered = seam_sq[1] * seam_sq[1] - 4 * seam_sq[0] * seam_sq[2]
+                g_recovered = disc_recovered / (16 * c2)
+            else:
+                disc_recovered = None
+                g_recovered = None
             c2_recovered = -quot[0] if len(quot) == 2 else None
             regime = "seam_zero_degree_drop"
             thiele_ok = degree_dropped and seam_factor_exact and (disc_recovered == disc_true)
@@ -5028,8 +5113,10 @@ def verify_shear_zero_gamma_bridge(
     When v = m*h*r is an exact multiple of m, the cyclic shift sigma_v(a) == a is the identity at every offset a,
     forcing POINTWISE Gamma_m(br, mhr, a) == 0 for all (r, a) (not merely period-sum cancellation), so
     Y'_a - Y_a = h * sum_r r * c_r has zero carry distortion.
-    Failing twin: any non-multiple shift delta (m does not divide delta) still satisfies period-sum sum_a Gamma_m == 0,
-    yet has strictly nonzero pointwise Gamma_m != 0, distorting individual bins Y^(delta)_a - Y_a.
+    Failing twin: a non-multiple shift delta (m does not divide delta) still satisfies period-sum sum_a Gamma_m == 0,
+    yet, when m does not divide b, has nonzero pointwise Gamma_m (at r = 1 the step profile Phi_m(b)(.) is a
+    proper interval on Z/m and no nonzero shift fixes it), distorting individual bins Y^(delta)_a - Y_a.
+    When m divides b every Phi_m(br)(.) is constant, Gamma_m vanishes pointwise, and `all_exact` is False.
     """
     m_i = positive_int(m, "m")
     if m_i < 2:
