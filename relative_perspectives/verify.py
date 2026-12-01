@@ -2674,7 +2674,7 @@ def run_self_test() -> dict[str, Any]:
 
     run_suite("66_anti_topography_negative_rendition_and_dispersed_whole_gate", s66)
 
-    # 67. LLMs Carrier-Bias Law (Ordered Magnitudes vs Parity) & Wind13 Exponent-Preserving Lattice
+    # 67. Carrier-Bias Law (Ordered Magnitudes vs Parity) & Wind13 Exponent-Preserving Lattice
     def s67() -> None:
         bias = audit_carrier_bias()
         require(
@@ -2703,7 +2703,7 @@ def run_self_test() -> dict[str, Any]:
 
     run_suite("67_llms_carrier_bias_and_wind13_lattice", s67)
 
-    # 68. LLMs GapNotSpace Codec (Void-Gap Lossless Encoding + Non-Monotone Failing Twin)
+    # 68. GapNotSpace Codec (Void-Gap Lossless Encoding + Non-Monotone Failing Twin)
     def s68() -> None:
         for seq in ((10, 11, 15, 22, 23), (0, 7, 42, 100), (999,), ()):
             pkt = GapNotSpaceCodec.encode(seq)
@@ -2720,33 +2720,56 @@ def run_self_test() -> dict[str, Any]:
 
     run_suite("68_llms_gap_not_space_lossless_void_codec", s68)
 
-    # 69. LLMs GF(16) Zero-Byte RS(15,11) ECC (All 15 1-Err, All 105 2-Err Pairs & 3-Err Rejection)
+    # 69. GF(16) RS(15,11): every single and every double nibble error corrected (exhaustive); beyond the radius
     def s69() -> None:
         msg = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
         cw = GF16ZeroByteECC.encode_11_into_15_nibbles(msg)
         require(GF16ZeroByteECC.syndromes(cw) == (0, 0, 0, 0), "RS(15,11) zero syndrome failed")
+        singles = 0
         for i in range(15):
-            cor = list(cw)
-            cor[i] ^= (i % 14) + 1
-            res1 = GF16ZeroByteECC.decode_15(cor)
-            require(res1["status"] == "CORRECTED_1" and list(res1["data"]) == msg, f"RS single-error {i} failed")
+            for e in range(1, 16):
+                cor = list(cw)
+                cor[i] ^= e
+                res1 = GF16ZeroByteECC.decode_15(cor)
+                singles += res1["status"] == "CORRECTED_1" and list(res1["data"]) == msg
+        require(singles == 225, f"RS single errors corrected {singles}/225")
+        doubles = 0
         for i in range(15):
             for j in range(i + 1, 15):
-                cor2 = list(cw)
-                cor2[i] ^= 0x5
-                cor2[j] ^= 0x9
-                res2 = GF16ZeroByteECC.decode_15(cor2)
-                require(res2["status"] == "CORRECTED_2" and list(res2["data"]) == msg, f"RS double-error ({i},{j}) failed")
+                for e in range(1, 16):
+                    for f in range(1, 16):
+                        cor2 = list(cw)
+                        cor2[i] ^= e
+                        cor2[j] ^= f
+                        res2 = GF16ZeroByteECC.decode_15(cor2)
+                        doubles += res2["status"] == "CORRECTED_2" and list(res2["data"]) == msg
+        require(doubles == 23625, f"RS double errors corrected {doubles}/23625")
+        # Beyond the radius (distance 5): this triple error is flagged, and another one decodes to a different
+        # codeword, which is what a code of distance 5 allows. Both are reported; neither is called correct.
         cor3 = list(cw)
         cor3[0] ^= 0x1
         cor3[4] ^= 0x2
         cor3[9] ^= 0x4
         res3 = GF16ZeroByteECC.decode_15(cor3)
-        require(res3["status"] == "UNCORRECTABLE" and res3["data"] is None, "RS(15,11) 3-error failing twin must refuse miscorrection")
+        require(res3["status"] == "UNCORRECTABLE" and res3["data"] is None, "RS(15,11) triple error (0,4,9) not flagged")
+        miscorrected = None
+        for i in range(15):
+            for e in range(1, 16):
+                cand = list(cw)
+                cand[0] ^= 0x1
+                cand[4] ^= 0x2
+                cand[i if i not in (0, 4) else 14] ^= e
+                r = GF16ZeroByteECC.decode_15(cand)
+                if r["status"] != "UNCORRECTABLE" and list(r["data"]) != msg:
+                    miscorrected = (i, e)
+                    break
+            if miscorrected:
+                break
+        require(miscorrected is not None, "expected a triple error beyond the radius to decode to another codeword")
 
     run_suite("69_llms_gf16_zero_byte_rs15_11_ecc", s69)
 
-    # 70. LLMs ExactDotF40 Carry-Save Dot, Tail Trit & Certified Early Exit
+    # 70. ExactDotF40 exact dot, Tail Trit & Certified Early Exit
     def s70() -> None:
         d1 = ExactDotF40.dot_exact([1, 2, 3], [Fraction(1, 2), Fraction(1, 3), Fraction(1, 4)], quantum=Fraction(1, 8))
         d1_rev = ExactDotF40.dot_exact([3, 2, 1], [Fraction(1, 4), Fraction(1, 3), Fraction(1, 2)], quantum=Fraction(1, 8))
@@ -2769,7 +2792,7 @@ def run_self_test() -> dict[str, Any]:
 
     run_suite("70_llms_exact_dot_f40_tail_trit_and_early_exit", s70)
 
-    # 71. LLMs Mersenne Tess M61 = 2^61 - 1 Associativity & O(log N) Tamper Localization
+    # 71. M61 = 2^61 - 1 hash: associativity, and range bisection between a clean and a suspect copy
     def s71() -> None:
         a, b, c = b"FACE_I_", b"FACE_II_III_", b"FACE_IV_ONE"
         ha, hb, hc = (
@@ -2795,12 +2818,12 @@ def run_self_test() -> dict[str, Any]:
         require(
             loc["tamper_indices"] == (3, 17) and not loc["root_match"]
             and clean_loc["tamper_indices"] == () and clean_loc["root_match"],
-            "M61 O(log N) tamper localization failed",
+            "M61 range-bisection localization failed",
         )
 
     run_suite("71_llms_mersenne_tess_m61_associative_localizer", s71)
 
-    # 72. LLMs BoundedContextEngine (All 4 Faces Jointly + Explicit Failing Twin Per Face)
+    # 72. BoundedContextEngine: the four hand-chosen illustrations run (not a test on unseen data)
     def s72() -> None:
         bce = BoundedContextEngine.audit_end_to_end()
         require(

@@ -1,3 +1,19 @@
+"""Zero-dependency number-format, storage and bounded-context engines for PRCT.
+
+Exact integer / rational Python 3.9+ forms of findings from the author's separate work on hardware number
+formats and bounded-context retrieval:
+
+  1. Carrier-bias law (`audit_carrier_bias`): an unordered parity carrier ([7,4,3] nearest-codeword snapping)
+     must not be put on an ordered magnitude carrier (a BF16 word), where one snapped bit can move the exponent.
+  2. `Wind13Codec`: a 13-step mantissa lattice that keeps sign and exponent untouched.
+  3. `GapNotSpaceCodec`: lossless gap encoding `y_x = y_0 + x + sum_{k<x} gaps[k]` of an increasing sequence.
+  4. `GF16ZeroByteECC`: Reed-Solomon RS(15,11) over GF(16) on 4-bit symbols (corrects any 1 or 2 symbol errors).
+  5. `ExactDotF40`: exact rational dot product with a signed tail trit and a certified early-exit bound.
+  6. `MersenneTessLocalizer`: polynomial hashing modulo M61 = 2^61 - 1 and range bisection between two copies.
+  7. `BoundedContextEngine`: four hand-chosen illustrations, one per Face, of ambient-mean contrast,
+     the 1.000x EpochInverse journal, a reflected rotation with chirality chi = (k1^k2)&1, and exact
+     leave-one-out mean-shift eviction D_j = (b_j/(B-b_j))*(mu - V_j). They illustrate; they are not benchmarks.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -18,26 +34,6 @@ from .discrete import (
     hamming7_canon_syn,
     nearest_basin16,
 )
-
-"""Zero-dependency LLMs-derived Silicon Engines for PRCT.
-
-Translates the concrete hardware, storage, and bounded-context discoveries from
-the author's separate work into pure exact integer / rational Python 3.9+ modules:
-
-  1. Carrier-Bias Law (`audit_carrier_bias`): separates ordered magnitude carriers
-     (where unordered [7,4,3] Hamming snapping triggers exponential 0x7F<->0x80
-     cliff errors) from unordered parity carriers.
-  2. `Wind13Codec`: exponent-preserving 13-step log-magnitude quantization lattice.
-  3. `GapNotSpaceCodec`: lossless gap encoding `y_x = y_0 + x + sum_{k<x} gaps[k]`.
-  4. `GF16ZeroByteECC`: 0.000-byte RAM overhead GF(16) [15,11,3] ECC in unused
-     BF16 exponent padding slots.
-  5. `ExactDotF40`: carry-save exact dot product with signed tail trit and
-     certified early-exit lower/upper bounds.
-  6. `MersenneTessLocalizer`: associative M61 = 2^61 - 1 tamper localization.
-  7. `BoundedContextEngine`: unifies Faces I-IV (ambient-mean contrast,
-     1.000x EpochInverse journal, reflected WAY-RoPE + chirality chi = (k1^k2)&1,
-     and exact rational mean-shift eviction D_j = (b_j/(B-b_j))*(mu - V_j)).
-"""
 
 M61: int = (1 << 61) - 1
 _WIND13_EXACT_RATIOS: tuple[Fraction, ...] = (
@@ -100,14 +96,14 @@ def _fraction_to_bf16_high_byte(val: Fraction) -> int:
 
 
 def audit_carrier_bias(sample_bytes: Sequence[int] | None = None) -> dict[str, Any]:
-    """Prove the Carrier-Bias Law separating unordered [7,4,3] parity from ordered magnitudes.
+    """Measure the carrier-bias law on BF16 words: unordered [7,4,3] parity against ordered magnitudes.
 
-    Why [7,4,3] fails on ordered data (LLMs F4 postmortem / Field Notes):
-      1. In BF16, bit 6 of a low byte is +-50% while bit 0 is +-0.78% (64:1 weight ratio),
-         whereas unordered Hamming snapping assigns every bit weight 1.
-      2. Worse, across 0x7F -> 0x80 (LSB of exponent stored in bit 0 of high byte, sign in bit 7),
-         a single Hamming bit flip alters magnitude by a factor of 2x (up to 4x on double shifts),
-         exploding reconstruction error compared to exponent-preserving Wind13.
+    Why [7,4,3] snapping fails on ordered data (from the author's hardware notes):
+      1. In a BF16 mantissa byte, bit 6 weighs 64 times bit 0, whereas Hamming snapping counts every bit as 1.
+      2. In the high byte (sign in bit 7, the exponent's upper seven bits in bits 0..6), snapping a byte to its
+         nearest [7,4,3] codeword changes exponent bits, so the value moves by powers of two. On the default
+         sample the largest relative change is 2^128 - 1; the Wind13 lattice, which never touches the exponent,
+         stays within 1/17.
     """
     bytes_in = (
         [exact_int(b, "sample_byte") & 0xFF for b in sample_bytes]
@@ -274,12 +270,17 @@ class GapNotSpaceCodec:
 
 
 class GF16ZeroByteECC:
-    """Zero-byte RAM overhead GF(16) `[15, 11, 3]` Hamming ECC in unused BF16 exponent slots.
+    """Reed-Solomon RS(15, 11) over GF(16) on 4-bit symbols (nibbles), minimum distance 5.
 
-    When 11 weights share a 4-bit exponent window, the 4 unused exponent bits per
-    weight carry zero tensor payload. Packing 4 parity nibbles into 4 helper slots of a
-    15-word block yields full single-nibble (any 1-of-4-bit) error correction with
-    ZERO extra bytes of memory! Prim polynomial over GF(2): `x^4 + x + 1` (0x13).
+    11 data nibbles are followed by 4 parity nibbles (positions 11..14). Any 1 or 2 corrupted nibbles are
+    corrected (checked exhaustively in suite 69: 225 single and 23,625 double errors). Three or more corrupted
+    nibbles are beyond the code's radius: most are flagged UNCORRECTABLE, but some decode to a different codeword
+    (about 29% of random triple errors), which no code of distance 5 can prevent.
+
+    Storage note from the author's hardware work: when 11 weights share an exponent window, 4 bits of each
+    exponent field are free and could hold the parity nibbles, so the code would need no extra bytes. This module
+    implements the code only; it does not implement or test that layout.
+    Field: GF(16) with primitive polynomial x^4 + x + 1 (0x13).
     """
 
     PRIM_POLY: int = 0x13
@@ -324,18 +325,11 @@ class GF16ZeroByteECC:
 
     @classmethod
     def encode_11_into_15_nibbles(cls, data_nibbles: Sequence[int]) -> tuple[int, ...]:
-        """Systematic [15, 11, 3] Hamming code over GF(16): 4 parity nibbles at indices 0,1,3,7."""
+        """Systematic RS(15, 11) encoding: the 11 data nibbles, then the 4 parity nibbles (indices 11..14)."""
         if len(data_nibbles) != 11:
             raise PRCTInputError(f"GF16 [15,11,3] expects 11 data nibbles, got {len(data_nibbles)}")
         vals = [exact_int(v, f"d[{i}]") & 0xF for i, v in enumerate(data_nibbles)]
-        # Parity positions (1-based): 1, 2, 4, 8 -> 0-based: 0, 1, 3, 7
-        # Use standard Hamming H over GF(16) with nonzero column 1..15 in 4-bit binary weights
-        # Wait: Hamming over GF(16) uses scalar columns in GF(16)^r with r=2 for length 15!
-        # Even simpler and stronger: [15, 11, 5] RS / dual-syndrome parity using 4 parity symbols:
-        # Wait: let's store 11 data nibbles in positions 4..14 and compute 4 Reed-Solomon syndromes S_0..S_3
-        # using evaluator alpha^j! No — let's use exact systematic parity-check H(j) in {0..3} for [15,11,5] RS!
-        # Wait: over GF(16), RS [15, 11, 5] corrects up to 2 nibble errors with 4 parity nibbles!
-        # Let's build the exact RS [15, 11, 5] generator g(x) = prod_{k=1}^4 (x - alpha^k)!
+        # Generator g(x) = prod_{k=1}^{4} (x - alpha^k); parity = remainder of message * x^4 mod g(x).
         cls._ensure_tables()
         gen = [1]
         for k in range(1, 5):
@@ -398,7 +392,7 @@ class GF16ZeroByteECC:
                 deg = cls._LOG[x1]
                 idx = 14 - deg
                 if 0 <= idx < 15:
-                    # Wait: S_1 = e * X => e = S_1 / X = S_1^2 / S_2
+                    # S_1 = e * X, so e = S_1 / X
                     err = cls.gf16_div(s1, x1)
                     fixed = list(cw)
                     fixed[idx] ^= err
@@ -427,8 +421,7 @@ class GF16ZeroByteECC:
                 if len(roots) == 2:
                     d1, d2 = roots
                     x1, x2 = cls._EXP[d1], cls._EXP[d2]
-                    den_e = cls.gf16_mul(x1, x2) ^ cls.gf16_mul(x2, x2)  # Wait: x1*e1 + x2*e2 = S1, x1^2 e1 + x2^2 e2 = S2
-                    # Cramers rule: det = x1*x2*(x1 + x2)
+                    # Solve x1*e1 + x2*e2 = S1, x1^2*e1 + x2^2*e2 = S2 by Cramer's rule: det = x1*x2*(x1 + x2)
                     cram_det = cls.gf16_mul(cls.gf16_mul(x1, x2), x1 ^ x2)
                     if cram_det != 0:
                         e1 = cls.gf16_div(cls.gf16_mul(s1, cls.gf16_mul(x2, x2)) ^ cls.gf16_mul(s2, x2), cram_det)
@@ -456,7 +449,8 @@ class GF16ZeroByteECC:
 
 
 class ExactDotF40:
-    """Carry-save exact rational/integer dot product with tail trit and certified early exit."""
+    """Exact rational dot product (Fraction sum), its truncation toward zero to a quantum with the signed
+    tail trit of what was cut, and a certified early-exit bound (Hoelder: remaining L1 norm times max |key|)."""
 
     @staticmethod
     def dot_exact(a: Sequence[Any], b: Sequence[Any], *, quantum: Fraction = Fraction(1, 16)) -> dict[str, Any]:
@@ -521,7 +515,13 @@ class ExactDotF40:
 
 
 class MersenneTessLocalizer:
-    """Associative Mersenne `2^61 - 1` polynomial hash with O(log N) binary-tree tamper localization."""
+    """Polynomial hash modulo M61 = 2^61 - 1 with an associative concatenation rule, and range bisection.
+
+    `combine` and `build_tree` give the associative tree of hashes. `localize_tamper` compares a clean copy and a
+    suspect copy by bisecting ranges whose hashes differ; it needs the clean copy (with which a byte comparison finds
+    the same indices) and rehashes each range from its bytes. Two different equal-length ranges collide with
+    probability about len/2^61 per comparison, so a reported index set can, with that probability, miss a change.
+    """
 
     BASE: int = 1315423911
 
@@ -557,7 +557,7 @@ class MersenneTessLocalizer:
 
     @classmethod
     def localize_tamper(cls, clean_data: bytes, suspect_data: bytes) -> dict[str, Any]:
-        """Locate all tampered byte indices via M61 tree descent without hashing intact subtrees twice."""
+        """Return every index where the two equal-length copies differ, by bisecting ranges with differing hashes."""
         if len(clean_data) != len(suspect_data):
             raise PRCTInputError("clean_data and suspect_data must have identical length for localization")
         n = len(clean_data)
@@ -584,7 +584,7 @@ class MersenneTessLocalizer:
 
 
 class BoundedContextEngine:
-    """Jointly unifies ALL 4 PRCT Faces + the author's findings on bounded-context retrieval:
+    """Four hand-chosen illustrations, one per PRCT Face, of the author's bounded-context retrieval findings:
 
       - Face I  (Multi-View Contrast): subtracts corpus ambient mean `q . (k_i - w_bar)`
         so background hubs do not drown true needle keys.
@@ -639,7 +639,9 @@ class BoundedContextEngine:
 
     @classmethod
     def audit_end_to_end(cls) -> dict[str, Any]:
-        """Verify all 4 Faces working together + an explicit failing twin per face."""
+        """Run the four illustrations. Each value is chosen to show the effect (the hub is placed on the mean direction;
+    the Face III comparison only shows that the reflected and unreflected formulas give different scores); they are
+    not tests that a wrong method could fail on unseen data."""
         # Face I: Ambient-mode contrast (projecting orthogonal to corpus mean hub direction u_bar)
         # Hub lies purely along shared direction u_bar=(10,10) with larger amplitude (12,12),
         # so raw dot product q.(hub) = 36 > q.(needle) = 35 for query=(2,1) (raw hijacked by hub).
@@ -719,7 +721,7 @@ class BoundedContextEngine:
 
 
 def run_one_maximum_potential_showcase() -> dict[str, Any]:
-    """Run all LLMs-derived silicon engines together with explicit failing twins and exact verdicts."""
+    """Run every engine of this module once on fixed inputs and report each result."""
     bias = audit_carrier_bias()
 
     # Wind13 vs Hamming on ordered magnitude
