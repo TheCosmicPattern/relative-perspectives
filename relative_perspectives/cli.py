@@ -570,14 +570,14 @@ def build_parser() -> argparse.ArgumentParser:
     """Construct the standalone CLI `ArgumentParser` (`self-test` + unified `analyze`/`silicon`/`showcase` + 22 workflows)."""
     p = argparse.ArgumentParser(
         prog="prct",
-        description="Unified ONE engine (PRCT 4 Faces + LLMs Silicon Engines) with zero external dependencies",
+        description="Relative Perspectives (PRCT): four exact Z/Q Faces with number-format engines, no external dependencies",
     )
-    p.add_argument("--self-test", action="store_true", help="Run all 74 exact Z/Q verification suites (with failing twins)")
+    p.add_argument("--self-test", action="store_true", help="Run all 74 verification suites (each with a failing twin, except illustration suites 72 and 74)")
     p.add_argument("--json", action="store_true", help="Emit machine-readable JSON for --self-test")
     p.add_argument("--summary", action="store_true", help="Print a concise human-readable terminal verdict instead of full JSON")
     sub = p.add_subparsers(dest="cmd")
 
-    s_st = sub.add_parser("self-test", help="Run all 74 exact Z/Q verification suites (with failing twins)")
+    s_st = sub.add_parser("self-test", help="Run all 74 verification suites (each with a failing twin, except illustration suites 72 and 74)")
     s_st.add_argument("--json", action="store_true")
 
     s_an = sub.add_parser("analyze", help="Unified ONE Push/Pop analyzer over any file, JSON, graph, table, equation, BF16, ECC, or Collatz")
@@ -586,7 +586,7 @@ def build_parser() -> argparse.ArgumentParser:
     s_an.add_argument("--modulus", type=int, default=None)
     s_an.add_argument("--json", action="store_true", default=True)
 
-    s_si = sub.add_parser("silicon", help="Run all 7 LLMs-derived zero-dependency silicon engines + Carrier-Bias Gate")
+    s_si = sub.add_parser("silicon", help="Run the number-format, storage and bounded-context engines once, with the Carrier-Bias Gate")
     s_si.add_argument("--b16-bytes", default=None, help="Optional comma-separated high bytes (hex/int) for Carrier-Bias audit")
     s_si.add_argument("--json", action="store_true", default=True)
 
