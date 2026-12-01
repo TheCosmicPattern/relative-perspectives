@@ -4,7 +4,7 @@
 
 The algebra runs over exact integers and rationals (`int` and `fractions.Fraction`; the three places that use floating point are named in [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) §7), the self-test passes identically under `python3 -B` and `python3 -B -O` (`74` suites, `40,935` non-strippable checks), and every subsystem is connected through **one unified packet law**:
 
-> **Whole = Observed View + Baseline Lift + Un-Erased Remainder**  
+> **Whole = Observed View + Baseline Lift + Un-Erased Remainder** (the remainder is defined as what the view and lift leave, so the balance is bookkeeping; what each engine adds is that remainder made explicit and its persistence state)  
 > Ordered/metric carriers balance additively (`FOR + AFT + UN == WHOLE`), parity/check carriers balance over $\mathbb{F}_2$ (`FOR ^ AFT ^ UN == WHOLE`); every verification suite except the two illustration suites (`72`, `74`) pairs a passing witness with a failing twin.
 
 ---

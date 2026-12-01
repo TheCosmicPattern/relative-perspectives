@@ -2453,6 +2453,23 @@ class PRCTWhole:
                 "summary": summary_rec,
             })
 
+        # Computed here, not asserted: flat Delta-Cancellation (the period sum of Gamma_m vanishes) on a small grid, the
+        # C_1 / C_3 decimation of the cyclic [7,4,3] code, and typed readings keeping False apart from 0.
+        def _gamma_sum(m_g: int, u_g: int, v_g: int) -> int:
+            return sum(((u_g + h) // m_g) + ((v_g + h) // m_g) - ((u_g + v_g + h) // m_g) for h in range(m_g))
+
+        flat_ok = all(_gamma_sum(m_g, u_g, v_g) == 0 for m_g in range(2, 8) for u_g in range(-7, 8) for v_g in range(-7, 8))
+        code_c1 = _cyclic_743_from_gen(0b1011)
+        code_c3 = _cyclic_743_from_gen(0b1101)
+
+        def _decimate(w7: int, d7: int) -> int:
+            return sum(1 << ((d7 * i) % 7) for i in range(7) if (w7 >> i) & 1)
+
+        c1_c3_ok = (
+            all({_decimate(w, d) for w in code_c1} == code_c1 for d in (1, 2, 4))
+            and all({_decimate(w, d) for w in code_c1} == code_c3 for d in (3, 5, 6))
+        )
+        typed_ok = typed_reading_key(False) != typed_reading_key(0)
         return {
             "engine": "PRCTWhole.unfold (Self-Revealing from NOTs and n'ts — Non-Inline Curvature & Purified Horizon)",
             "input_archetype": archetype,
@@ -2460,8 +2477,8 @@ class PRCTWhole:
             "rounds_executed": round_no,
             "unfolding_rounds": tuple(unfolding_rounds),
             "contact_and_non_curvature_gate": {
-                "inline_curvature_bias_excised": True,
-                "flat_delta_cancellation_verified": True,
+                "inline_curvature_bias_excised": flat_ok,
+                "flat_delta_cancellation_verified": flat_ok,
                 "curvature_escalated_only_on_surviving_nonflat_defect": bool(
                     ("hodge_r_curl" in motion_ledger and any(v != 0 for v in motion_ledger["hodge_r_curl"]))
                     or ("w5_bound_violations" in motion_ledger)
@@ -2471,12 +2488,12 @@ class PRCTWhole:
                 "signed_zero_distinct_7bit": rx_eac_n(0, 0, 7) == 0 and rx_eac_n(0x35, (~0x35) & 0x7F, 7) == 0x7F,
                 "horizon_pos_zero": "0x00 (+0)",
                 "horizon_neg_zero": "0x7F (-0, all-ones complement horizon)",
-                "decimation_c1_c3_crossing_active": True,
+                "decimation_c1_c3_crossing_active": c1_c3_ok,
             },
             "unbounded_scene_scope": {
                 "galois_hamming_role": "scene_local_shadow_of_unbounded_relation",
                 "global_finite_width_imposed": False,
-                "russells_rainbow_reader_graphs_preserved": True,
+                "russells_rainbow_reader_graphs_preserved": typed_ok,
             },
             "rest_closure_ledger": rest_ledger,
             "motion_commutator_ledger": motion_ledger,
@@ -2492,7 +2509,7 @@ def reveal_from_nots_and_nts(payload: Any = None, *, max_rounds: int = 8) -> dic
 
 
 class CarrierKind:
-    """Carrier discrimination gate preventing Hamming snapping on ordered magnitudes (`LLMs F4`)."""
+    """Carrier discrimination gate keeping Hamming snapping off ordered magnitudes (see `silicon.audit_carrier_bias`)."""
 
     ORDERED = "ORDERED"
     PARITY = "PARITY"
@@ -2510,7 +2527,12 @@ class Persistence:
 
 @dataclass(frozen=True)
 class ObservationPacket:
-    """Universal double-entry `(FOR, AFT, UN) -> WHOLE` packet unifying every PRCT & LLMs subsystem."""
+    """Double-entry `(FOR, AFT, UN) -> WHOLE` packet shared by every PRCT subsystem.
+
+    In most modalities the remainder `UN` is defined as what the view `FOR` and the lift `AFT` leave of `WHOLE`, so the
+    balance holds by construction; what the packet carries is that remainder made explicit, its carrier kind and its
+    persistence state. `verify_double_entry` confirms the bookkeeping, not a separate finding.
+    """
 
     whole: Any
     view_for: Any
@@ -2565,14 +2587,14 @@ def analyze(
     target: Any = None,
     threshold: Any = None,
 ) -> dict[str, Any]:
-    """Unified ONE Push/Pop orchestrator over ALL 4 PRCT Faces + silicon engines.
+    """Unified ONE Push/Pop orchestrator over the four PRCT Faces and the number-format engines.
 
     Accepts ANY input payload:
       - `dict` with `"b16_words"` (ORDERED -> Wind13 + Carrier-Bias Gate, forbids Hamming snapping)
-      - `dict` with `"gf16_nibbles"` / `"gf16_received"` (PARITY -> 0-byte RS(15,11) ECC)
+      - `dict` with `"gf16_nibbles"` / `"gf16_received"` (PARITY -> RS(15,11) over GF(16))
       - `dict` with `"monotone_seq"` (ORDERED -> GapNotSpace lossless differential voids)
-      - `dict` with `"dot_pair"` (ORDERED -> ExactDotF40 carry-save + tail trit + certified exit)
-      - `dict` with `"bounded_context"` (MIXED -> unified 4-Face BoundedContextEngine)
+      - `dict` with `"dot_pair"` (ORDERED -> ExactDotF40 exact dot + tail trit + certified exit)
+      - `dict` with `"bounded_context"` (MIXED -> the four BoundedContextEngine illustrations)
       - `"collatz"` / `{"collatz_dissolve": ...}` (MIXED -> zero-sympy Collatz operator dissolution)
       - `bytes` / `bytearray` -> EpochInverse 1.000x + M61 Mersenne Tess + Arena 4096 + [8,4,4] XOR split
       - graph edges, tables/CSV/JSON, numeric residual series, timing ticks, or equations -> `PRCTWhole`
@@ -2666,7 +2688,7 @@ def analyze(
                 carrier_kind=carrier_hint or CarrierKind.PARITY,
                 persistence=pers,
                 recomposed_exact=(status != "UNCORRECTABLE"),
-                minimal_discriminator="RS(15,11) GF(16) corrects up to 2 exponent-slot nibble errors (3+ uncorrectable)",
+                minimal_discriminator="RS(15,11) over GF(16) corrects up to 2 nibble errors; beyond that an error is flagged or decodes to another codeword",
                 provenance="silicon.GF16ZeroByteECC.decode_15",
                 algebra_law="additive",
             )
@@ -2689,7 +2711,7 @@ def analyze(
             carrier_kind=carrier_hint or CarrierKind.PARITY,
             persistence=Persistence.CLOSED,
             recomposed_exact=GF16ZeroByteECC.syndromes(cw) == (0, 0, 0, 0),
-            minimal_discriminator="4 parity nibbles packed in unused BF16 exponent slots (0.000-byte RAM overhead)",
+            minimal_discriminator="11 data nibbles + 4 parity nibbles (RS(15,11)); storing the parity in unused exponent bits is a layout this module does not implement",
             provenance="silicon.GF16ZeroByteECC.encode_11_into_15_nibbles",
             algebra_law="additive",
         )
@@ -2750,7 +2772,7 @@ def analyze(
             carrier_kind=carrier_hint or CarrierKind.ORDERED,
             persistence=Persistence.CLOSED if d_res["tail_residual"] == 0 else Persistence.DISPLACEABLE,
             recomposed_exact=(d_res["approx_quantum"] + d_res["tail_residual"] == d_res["exact"]),
-            minimal_discriminator="Tail trit in {-1, 0, +1} preserves carry-save sign across fixed-point boundary",
+            minimal_discriminator="Tail trit in {-1, 0, +1} keeps the sign of what truncation to the quantum cut off",
             provenance="silicon.ExactDotF40",
             algebra_law="additive",
         )
@@ -2776,7 +2798,7 @@ def analyze(
             carrier_kind=carrier_hint or CarrierKind.MIXED,
             persistence=Persistence.CLOSED if bce["all_exact"] else Persistence.INCOMPATIBLE,
             recomposed_exact=bce["all_exact"],
-            minimal_discriminator="Joint 4-Face lock: ambient contrast + 1.000x EpochInverse + WAY-RoPE chirality chi + D_j eviction",
+            minimal_discriminator="Four hand-chosen illustrations: ambient contrast, 1.000x EpochInverse, reflected rotation chi, D_j eviction",
             provenance="silicon.BoundedContextEngine.audit_end_to_end",
             algebra_law="additive",
         )
@@ -2878,7 +2900,7 @@ def analyze(
 
 
 def showcase() -> dict[str, Any]:
-    """Run THE ONE at full potential: 4 Faces + LLMs Silicon Engines + Collatz Dissolution + Anti-Topography Gate."""
+    """Run every engine once on fixed inputs: the four Faces, the number-format engines, the Collatz placement and the Anti-Topography Gate."""
     from .discrete import dissolve_collatz_operators
 
     sil = run_one_maximum_potential_showcase()

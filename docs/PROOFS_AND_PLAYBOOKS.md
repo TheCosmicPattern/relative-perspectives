@@ -654,7 +654,7 @@ All `21` computational blades in `relative_perspectives` share one exact-rationa
 | `71` | **Associative `MersenneTessLocalizer` ($2^{61}-1$)** | The hash of a concatenation equals the associative combination of the parts' hashes; given the clean copy, range bisection returns the changed byte positions. |
 | `72` | **Four-Face `BoundedContextEngine`** | Four hand-chosen illustrations, not tests on unseen data: ambient contrast on a hub placed along the mean direction; `1.000x` `EpochInverse` paging; the reflected and unreflected rotations give different scores; exact `D_j` eviction keeps the outlier. |
 | `73` | **Zero-`sympy` Collatz Operator Dissolution** | Exact $\mathbb{Z}[x, q]$ commutator $2(q - 1)$ separates commutative `q = 1` from `q = 3` (`+4`) and `q = 5` (`+8`), separating power-of-two XOR from composite `m = 24`. |
-| `74` | **Unified `ObservationPacket`, `analyze()` & `showcase()`** | Verifies double-entry conservation (`FOR + AFT + UN == WHOLE` and `FOR ^ AFT ^ UN == WHOLE`) across all `8` showcase modalities. |
+| `74` | **Unified `ObservationPacket`, `analyze()` & `showcase()`** | Runs all `8` showcase modalities and checks their persistence classes (`CLOSED`, `REPAIRABLE`, `INCOMPATIBLE`) and carrier kinds. The packet balance (`FOR + AFT + UN == WHOLE` or `FOR ^ AFT ^ UN == WHOLE`) holds by construction in most modalities, since the remainder is defined as what the view and lift leave; it is bookkeeping, not a separate finding. |
 
 ```mermaid
 flowchart TD
