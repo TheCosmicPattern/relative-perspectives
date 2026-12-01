@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """PRCT_TOOL_a1.py — Backward-compatible unified entrypoint & re-export shim.
 
-This workspace has been decomposed out of the single-file 20,368-line tomb into the
-modular zero-dependency package ``relative_perspectives`` (see README.md & ARCHITECTURE.md).
+The single-file tool of 2026-11-26 (20,368 lines; it is the first commit of this repository's history) was split
+into the zero-dependency package ``relative_perspectives`` (see README.md and ARCHITECTURE.md).
 
-All original public APIs, internal CLI helpers, CLI subcommands, and verification suites
-(Suites 01-74, plus THE ONE unified facade and LLMs silicon engines) remain importable
-and executable identically via ``PRCT_TOOL_a1.py`` or ``python3 -m relative_perspectives``.
+All 91 names the original exported are still exported here (108 in all), with the CLI and the verification suites
+(01-74, the unified facade and the number-format engines), runnable through ``PRCT_TOOL_a1.py`` or
+``python3 -m relative_perspectives``.
 """
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ __all__ = [
     "run_self_test",
     "build_parser",
     "main",
-    # THE ONE unified envelope & LLMs silicon engines
+    # THE ONE unified envelope & number-format engines
     "CarrierKind",
     "Persistence",
     "ObservationPacket",

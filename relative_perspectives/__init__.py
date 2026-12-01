@@ -1,9 +1,9 @@
 """Relative Perspectives — Unified exact Z/Q & Silicon Architecture (`THE ONE`).
 
-Organizes all four mutually reproducing axiom Faces + LLMs hardware/bounded-context
+Organizes the four mutually reproducing axiom Faces and the number-format / bounded-context
 engines around one double-entry `ObservationPacket(FOR, AFT, UN -> WHOLE)`:
   * `analyze(payload)`     — Single unified Push/Pop analyzer across every modality
-  * `showcase()`           — End-to-end demonstration of THE ONE at maximum potential
+  * `showcase()`           — End-to-end run of every engine on fixed inputs
   * `check_topography`     — Anti-Topography Gate on tables, networks, roots, shear, or maps
   * `audit_anti_topography` — Full 5-witness + genuine-obstruction failing-twin audit
   * `unfold` / `cowork`    — Sequential residual-product unfolding & auto-routing
@@ -11,7 +11,7 @@ engines around one double-entry `ObservationPacket(FOR, AFT, UN -> WHOLE)`:
 
 Clean modular namespaces:
   * `tables`   (Face I)   * `discrete` (Face II)  * `geometry` (Face III)
-  * `closure`  (Face IV)  * `silicon`  (LLMs)     * `one`      (THE ONE)
+  * `closure`  (Face IV)  * `silicon`  (formats)  * `one`      (THE ONE)
 """
 from __future__ import annotations
 

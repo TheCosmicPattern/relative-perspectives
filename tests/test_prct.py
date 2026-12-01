@@ -31,7 +31,7 @@ from relative_perspectives import (  # noqa: E402
 
 
 class TestRelativePerspectivesUnified(unittest.TestCase):
-    """Verify full 74-suite engine, LLMs silicon engines, THE ONE packet invariants, and shims."""
+    """Verify the 74-suite engine, the number-format engines, THE ONE packet invariants, and the shim."""
 
     def test_full_74_suites(self) -> None:
         res = rp.verify_all()
@@ -74,7 +74,7 @@ class TestRelativePerspectivesUnified(unittest.TestCase):
         dec = GF16ZeroByteECC.decode_15(corrupt)
         self.assertEqual(dec["status"], "CORRECTED_2")
         self.assertEqual(list(dec["data"]), msg)
-        # Failing twin: 3 errors rejected cleanly
+        # Beyond the radius: this particular triple error is flagged (some other triples miscorrect; see suite 69)
         corrupt[5] ^= 0x8
         dec3 = GF16ZeroByteECC.decode_15(corrupt)
         self.assertEqual(dec3["status"], "UNCORRECTABLE")
