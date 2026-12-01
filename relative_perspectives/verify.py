@@ -2725,15 +2725,12 @@ def run_self_test() -> dict[str, Any]:
         msg = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
         cw = GF16ZeroByteECC.encode_11_into_15_nibbles(msg)
         require(GF16ZeroByteECC.syndromes(cw) == (0, 0, 0, 0), "RS(15,11) zero syndrome failed")
-        singles = 0
         for i in range(15):
             for e in range(1, 16):
                 cor = list(cw)
                 cor[i] ^= e
                 res1 = GF16ZeroByteECC.decode_15(cor)
-                singles += res1["status"] == "CORRECTED_1" and list(res1["data"]) == msg
-        require(singles == 225, f"RS single errors corrected {singles}/225")
-        doubles = 0
+                require(res1["status"] == "CORRECTED_1" and list(res1["data"]) == msg, f"RS single error ({i}, {e}) not corrected")
         for i in range(15):
             for j in range(i + 1, 15):
                 for e in range(1, 16):
@@ -2742,8 +2739,7 @@ def run_self_test() -> dict[str, Any]:
                         cor2[i] ^= e
                         cor2[j] ^= f
                         res2 = GF16ZeroByteECC.decode_15(cor2)
-                        doubles += res2["status"] == "CORRECTED_2" and list(res2["data"]) == msg
-        require(doubles == 23625, f"RS double errors corrected {doubles}/23625")
+                        require(res2["status"] == "CORRECTED_2" and list(res2["data"]) == msg, f"RS double error ({i}, {j}, {e}, {f}) not corrected")
         # Beyond the radius (distance 5): this triple error is flagged, and another one decodes to a different
         # codeword, which is what a code of distance 5 allows. Both are reported; neither is called correct.
         cor3 = list(cw)
