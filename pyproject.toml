@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "relative-perspectives"
 version = "2.0.0"
-description = "Unified THE ONE engine (PRCT 4 Faces + LLMs Silicon Engines + Zero-Dependency Operator Dissolution)"
+description = "Relative Perspectives (PRCT): an exact Z/Q four-face calculus with number-format engines and the Collatz operator placement, no dependencies"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "Apache-2.0" }

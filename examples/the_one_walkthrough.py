@@ -46,7 +46,7 @@ def _banner(title: str) -> None:
 
 
 def main() -> int:
-    print("RELATIVE PERSPECTIVES — THE ONE (Maximum Potential Walkthrough)")
+    print("RELATIVE PERSPECTIVES — THE ONE (walkthrough)")
     print("Zero external dependencies | Exact Z/Q arithmetic | 4 Self-Reproducing Faces")
 
     # 1. Unified Packet Algebra (FOR + AFT + UN == WHOLE, FOR ^ AFT ^ UN == WHOLE)
@@ -92,8 +92,8 @@ def main() -> int:
     print(f"Max Wind13 relative error         : {bias['max_wind13_rel_error']}")
     print(f"Wind13(0x3F95) token={tok}, rel_err={rel_err}")
 
-    # 3. Zero-Byte GF(16) RS(15,11) ECC Inside Unused Exponent Padding
-    _banner("3. Zero-Byte GF(16) RS(15,11) ECC")
+    # 3. Reed-Solomon RS(15,11) over GF(16): two nibble errors corrected; one triple error shown flagged
+    _banner("3. RS(15,11) over GF(16)")
     msg11 = [1, 4, 9, 2, 15, 7, 0, 12, 5, 11, 3]
     cw15 = GF16ZeroByteECC.encode_11_into_15_nibbles(msg11)
     bad2 = list(cw15)
@@ -104,9 +104,9 @@ def main() -> int:
     bad3 = list(bad2)
     bad3[7] ^= 0x9
     dec3 = GF16ZeroByteECC.decode_15(bad3)
-    _check(dec3["status"] == "UNCORRECTABLE", "GF16 failing twin (3 errors) was not rejected")
+    _check(dec3["status"] == "UNCORRECTABLE", "this triple error should be flagged")
     print(f"2-nibble fault decode : {dec2['status']} -> exact payload match={list(dec2['data']) == msg11}")
-    print(f"3-nibble failing twin : {dec3['status']}")
+    print(f"3-nibble error (beyond the radius; this one is flagged) : {dec3['status']}")
 
     # 4. Monotone GapNotSpace Codec & Mersenne61 Associative Tamper Localizer
     _banner("4. GapNotSpace Codec & Mersenne-61 Associative Localizer")
@@ -120,9 +120,9 @@ def main() -> int:
     loc = MersenneTessLocalizer.localize_tamper(raw_msg, bytes(tampered))
     _check(loc["tamper_indices"] == (5, 24), "Mersenne-61 tamper localization mismatch")
     print(f"GapNotSpace : anchor={pkt_gap['anchor']}, gaps={pkt_gap['gaps']}, excluded_voids={pkt_gap['excluded_void_count']}")
-    print(f"Mersenne-61 : localized exact corrupted byte indices {loc['tamper_indices']}")
+    print(f"Mersenne-61 : given the clean copy, changed byte indices {loc['tamper_indices']}")
 
-    # 5. ExactDotF40 Carry-Save + Signed Tail Trit & Certified Early Exit
+    # 5. ExactDotF40 exact dot + signed tail trit & certified early exit
     _banner("5. ExactDotF40 Tail Trit & Certified Early Exit")
     dot = ExactDotF40.dot_exact([1, 2, 3], [Fraction(1, 2), Fraction(1, 3), Fraction(1, 4)], quantum=Fraction(1, 8))
     ee_yes = ExactDotF40.certified_early_exit([1, 1, 1, 1], [1, 1, 0, 0], threshold=5, prefix_len=2)
@@ -133,8 +133,8 @@ def main() -> int:
     print(f"Dot exact={dot['exact']}, approx={dot['approx_quantum']}, residual={dot['tail_residual']} (trit={dot['tail_trit']})")
     print(f"Early-exit soundness  : pruned={ee_yes['pruned']} | tight_kept={not ee_no['pruned']}")
 
-    # 6. Four-Face Bounded Context Engine
-    _banner("6. Four-Face Bounded Context Attention Engine")
+    # 6. Four-Face bounded-context illustrations (hand-chosen values)
+    _banner("6. Four-Face Bounded Context Illustrations")
     bce = BoundedContextEngine.audit_end_to_end()
     _check(bce["all_exact"], "BoundedContextEngine audit failed")
     print(
@@ -172,7 +172,7 @@ def main() -> int:
     print(f"PRCTWhole.unfold        : rounds={unfold_res['rounds_executed']}, fixpoint={unfold_res['fixpoint_reached']}")
 
     # 8. Full Showcase Gate
-    _banner("8. Unified Maximum-Potential Showcase")
+    _banner("8. Unified Showcase")
     sc = showcase()
     _check(sc["all_exact"], "showcase() failed")
     print(f"ALL_EXACT={sc['all_exact']} | Unified modalities={len(sc['unified_analyze_samples'])}")
