@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.12", "3.x"]
+        python: ["3.12", "3.x"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,3 +36,21 @@ jobs:
           bad=$(git ls-files | grep -E '(\.pyc|__pycache__)' || true)
           if [ -n "$bad" ]; then echo "compiled files must not be tracked: $bad"; exit 1; fi
           echo "clean"
+
+  # The oldest Python the package declares (requires-python >= 3.9). The runner images no longer carry 3.9 for
+  # setup-python, so this job runs in the official python:3.9 container.
+  verify-oldest:
+    runs-on: ubuntu-latest
+    container: python:3.9
+    steps:
+      - uses: actions/checkout@v4
+      - name: The 74 suites, each check non-strippable, with assertions stripped
+        run: python3 -B -O -m relative_perspectives self-test --summary
+      - name: The same through the original entry point
+        run: python3 -B PRCT_TOOL_a1.py self-test --summary
+      - name: Unit tests
+        run: python3 -B -O -m unittest discover -s tests -v
+      - name: The Collatz operator verifier, no third-party package
+        run: python3 -B -O collatz_operators_dissolved.py
+      - name: The walkthrough runs
+        run: python3 -B -O examples/the_one_walkthrough.py
