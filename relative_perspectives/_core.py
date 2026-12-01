@@ -340,7 +340,7 @@ PRCT_FOUR_FACES: dict[str, dict[str, Any]] = {
         ),
     },
     "IV": {
-        "name": "Face IV — Sequential Residual Closure, Calibration Duality & 17 Safeguards",
+        "name": "Face IV — Sequential Residual Closure, Calibration Duality & 18 Safeguards",
         "primitive": "Partial-inverse defect product I - L Q^[k] = E_k ... E_1, double-annihilator calibration, failing-twin gates",
         "blades": ("calibrate",),
         "core_apis": (
