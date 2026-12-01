@@ -1033,8 +1033,7 @@ def run_self_test() -> dict[str, Any]:
 
     # 40. Theorem 18: Cocircuit-nKot-Horn Deficiency, 0-Hallucination Polarization & Empirical Law Tri-Decomposer
     def s40() -> None:
-        # [7,4,3] parity checks from dual simplex (0x0F, 0x33, 0x55 -> wait: canon dual masks 0b1010101=0x55? No, dual of [7,4,3] WORKSPACE_MASKS)
-        # Canonical parity check rows for WORKSPACE_MASKS [7,4,3]: positions 0..6 indexed by (1..7)
+        # Canonical parity check rows of the [7,4,3] code (positions 0..6 indexed by 1..7)
         h7_rows = [0b1010101, 0b1100110, 0b1111000]
         c7 = linear_code_cocircuit_nkot_census(h7_rows, 7)
         require(c7["code_size"] == 16 and c7["dual_cocircuit_count"] == 7, "[7,4,3] dual has 7 cocircuits")
@@ -1043,8 +1042,7 @@ def run_self_test() -> dict[str, Any]:
         require(c7["horn_comparison"]["polarized_exact_zero_hallucination"], "Polarization must give 0 hallucinations on [7,4,3]")
 
         # Extended [8,4,4] (all-ones parity + extended Fano dual -> 14 weight-4 cocircuits -> 112 nKots, 36 Horn hallucinations)
-        h8_rows = [0xFF] + h7_rows  # bit 7 is overall parity check 0x80? Actually overall parity + bits 0..6 XOR!
-        # Let's extend via actual CODEWORDS8 parity checks: columns j in 0..7 satisfy bit k of (j^0) and overall 1
+        # [8,4,4] parity checks: for each bit b of the position index j in 0..7, plus the overall parity row
         h8_cols = [
             sum((((j) >> b) & 1) << j for j in range(8)) for b in range(3)
         ] + [0xFF]
@@ -1135,8 +1133,7 @@ def run_self_test() -> dict[str, Any]:
         require(d3 == Fraction(1, 2), "3rd divided difference of cubic must equal leading coeff 1/2 even at coalesced nodes")
         # 2. Black-box rational R(x) = (3x^2 - 5x + 2) / ((x - 2)^2 * (x + 1/3))
         p_true = (Fraction(2), Fraction(-5), Fraction(3))
-        # Q(x) = (x - 2)^2 * (x + 1/3) = (x^2 - 4x + 4)(x + 1/3) = 4/3 - 11/3 x - 11/3 x^2 + x^3? Let's expand:
-        # 4*(1/3)=4/3; (4*1 - 4/3)=8/3 wait: (4 - 4x + x^2)(1/3 + x) = 4/3 + (4 - 4/3)x + (1/3 - 4)x^2 + x^3 = 4/3 + 8/3 x - 11/3 x^2 + x^3
+        # Q(x) = (x - 2)^2 (x + 1/3) = (4 - 4x + x^2)(1/3 + x) = 4/3 + 8/3 x - 11/3 x^2 + x^3
         q_true = (Fraction(4, 3), Fraction(8, 3), Fraction(-11, 3), Fraction(1))
         # Distinct irregular nodes
         irr_nodes = [Fraction(-2), Fraction(-1), Fraction(0), Fraction(1, 2), Fraction(1), Fraction(3)]
