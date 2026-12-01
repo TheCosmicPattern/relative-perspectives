@@ -340,7 +340,7 @@ $$b_t = Y_t \oplus \mathbf{1}\bigl[\operatorname{syn}_4(Y_{t-1}) \neq 0\bigr]\, 
 3. Subadditivity $s_2(u + v) \le s_2(u) + s_2(v)$ reduces $m = \sum_j 2^{p_j}(2^{r_j} - 1)$ to individual runs: $3(1) = 11_2$ (`+1`); for $r \ge 2$, $3(2^r - 1) = 2^{r+1} + (2^r - 4) + 1$ has binary weight $1 + (r - 2) + 1 = r$ (`+0`); for $r \ge 4$, $9(2^r - 1) = 2^{r+3} + (2^r - 16) + 7$ has weight $1 + (r - 4) + 3 = r$ (`+0`); at $r = 2$, $9(3) = 27 = 11011_2$ (`+2`); at $r = 3$, $9(7) = 63 = 111111_2$ (`+3`).
 4. Under $y = x + c$, $y/2 = x/2 + c/2$ and $(3y + q - 3c)/2$ shifts odd step by $(q - c)/2$, giving product $c(q - c)/4$ vanishing solely at $c \in \{0, q\}$. Shifting $o' \mapsto o' \pm 2$ shifts $3^{a'} o'$ by $\pm 2 \cdot 3^{a'} \equiv 2 \pmod 4$, flipping $v_2(N - 1) = 1$ vs. $\ge 2$ on `100%` of blocks. $\blacksquare$
 
-*Failing twin:* On $3x + q$ ($q \in \{5, 7, 13\}$), multi-bit carries break the exact binary-weight drain across `>73%` of blocks; midpoint centering $c = q/2$ injects non-integral $q/4$ bias. (*Verified:* `collatz_complement_and_equipoise_check`, `audit_dynamic_horizon_binary_carry_and_coupled_tower` — Suites `19, 62`.)
+*Failing twin:* On $3x + q$ ($q \in \{5, 7, 13\}$), multi-bit carries break the exact binary-weight drain on `71`, `81` and `80` of the `100` odd blocks $y = 3, \dots, 201$; midpoint centering $c = q/2$ injects non-integral $q/4$ bias. (*Verified:* `collatz_complement_and_equipoise_check`, `audit_dynamic_horizon_binary_carry_and_coupled_tower` — Suites `19, 62`.)
 
 ---
 
@@ -639,20 +639,20 @@ If $I_Y - P$ is invertible, then $L Q^* = L Q^{[k]}(I_Y - P)^{-1} = (I_Y - P)(I_
 
 ---
 
-## Part VI — Unified 21-Blade Engine, Silicon Extension Suites (67–74), Ten Playbooks & Complete CLI Reference
+## Part VI — Unified 21-Blade Engine, Silicon Extension Suites (67–74), Eleven Playbooks & Complete CLI Reference
 
 All `21` computational blades in `relative_perspectives` share one exact-rational `PRCTCarrier`, feed into the unified `analyze()` / `showcase()` front door, and remain callable through both `python3 -m relative_perspectives` and [`PRCT_TOOL_a1.py`](../PRCT_TOOL_a1.py).
 
-### Additional Verification Suites `67–74` (`THE ONE` + `LLMs` Silicon Engines)
+### Additional Verification Suites `67–74` (`THE ONE` + number-format engines)
 
 | Suite | Subsystem / Theorem Verified | Failing-Twin Separation |
 |---:|:---|:---|
-| `67` | **Carrier-Bias Gate & `Wind13Codec`** | Contrasts `340,282,366,920,938,463,463,374,607,431,768,211,455` unweighted `[7,4,3]` snap cliff error at `0x3F7F -> 0x3F80` against `<= 1/17` relative error under ordered `Wind13`. |
+| `67` | **Carrier-Bias Gate & `Wind13Codec`** | Snapping the high byte of a BF16 word (sign and exponent bits) to its nearest `[7,4,3]` codeword changes the value by a relative `2^128 - 1` at worst on the sample; the exponent-preserving `Wind13` lattice stays within `1/17`. A one-step increment `0x3F7F -> 0x3F80` flips all `8` bits of the low byte for a value change of `256/255`. |
 | `68` | **Monotone `GapNotSpaceCodec`** | Exact gap reconstruction (`y_x = y_0 + x + sum gaps[k]`); unsorted/duplicate sequence fails cleanly at encode time. |
-| `69` | **Zero-Byte `GF16ZeroByteECC` (`RS(15, 11)`)** | Exhaustively corrects all `15` single-nibble and `105` double-nibble corruptions; flags `3`-nibble overloads as `UNCORRECTABLE`. |
-| `70` | **Carry-Save `ExactDotF40` & Certified Early Exit** | Signed tail trit preserves fixed-point boundary residual; sound envelope pruning vs. tight non-pruned envelope. |
-| `71` | **Associative `MersenneTessLocalizer` ($2^{61}-1$)** | Associative tree hashing isolates exact tampered byte positions without losing concatenation order. |
-| `72` | **Four-Face `BoundedContextEngine`** | Ambient contrast beats raw hub sinks; `1.000x` `EpochInverse` KV paging; `WAY`-RoPE chirality `chi` vs. zero-chirality failing twin; exact `D_j` KV eviction. |
+| `69` | **`GF16ZeroByteECC` (`RS(15, 11)` over GF(16))** | Corrects every single-nibble (`225`) and every double-nibble (`23,625`) corruption, checked exhaustively. Beyond the radius the suite shows one triple error flagged `UNCORRECTABLE` and one decoded to a different codeword, as distance `5` allows. |
+| `70` | **Exact `ExactDotF40` dot product & Certified Early Exit** | Signed tail trit preserves fixed-point boundary residual; sound envelope pruning vs. tight non-pruned envelope. |
+| `71` | **Associative `MersenneTessLocalizer` ($2^{61}-1$)** | The hash of a concatenation equals the associative combination of the parts' hashes; given the clean copy, range bisection returns the changed byte positions. |
+| `72` | **Four-Face `BoundedContextEngine`** | Four hand-chosen illustrations, not tests on unseen data: ambient contrast on a hub placed along the mean direction; `1.000x` `EpochInverse` paging; the reflected and unreflected rotations give different scores; exact `D_j` eviction keeps the outlier. |
 | `73` | **Zero-`sympy` Collatz Operator Dissolution** | Exact $\mathbb{Z}[x, q]$ commutator $2(q - 1)$ separates commutative `q = 1` from `q = 3` (`+4`) and `q = 5` (`+8`), separating power-of-two XOR from composite `m = 24`. |
 | `74` | **Unified `ObservationPacket`, `analyze()` & `showcase()`** | Verifies double-entry conservation (`FOR + AFT + UN == WHOLE` and `FOR ^ AFT ^ UN == WHOLE`) across all `8` showcase modalities. |
 
@@ -695,7 +695,7 @@ flowchart TD
 | `20` | `extension` | II | `10`-class reachability, `2,048` punctures & `172` Fano lattice | Depth-2 closure, `64` discriminators, overlapping `P + Q = I` |
 | `21` | `calibrate` | IV | Double-annihilator $(\ker A)^\perp = \operatorname{row} A$, shunts & profiling | $N_d \in \mathbb{Z}[X]$, type-free `Eq/Im/Miss`, `10/10` falsifiers |
 
-### Ten Pen-and-Paper + CLI Playbooks
+### Eleven Pen-and-Paper + CLI Playbooks
 
 1. **Unified ONE Analysis & Silicon Engines:** Route any input automatically via `analyze` or run all 8 silicon/algebraic showcases together.
    - `python3 -B -O -m relative_perspectives showcase --summary`
@@ -722,10 +722,15 @@ flowchart TD
 9. **Post-Linear Inversion, Non-Abelian Loops & Tropical Creases:** Invert homographic ratios in 3 trials, subtract $K[v,v]$ before $J^{-1}$, repair single $\mathrm{SO}(3,\mathbb{Q})$ faults, and locate lower-hull tropical breakpoints.
    - `python3 -B PRCT_TOOL_a1.py aha "(3*x + 2)/(2*x - 5) = 25/4"`
    - `python3 -B PRCT_TOOL_a1.py nonlinear --mobius --thiele --jet --nonabelian --unfreeze --tropical --fixpoint`
-10. **Anti-Topography Gate, Exact $\mathbb{Z}/\mathbb{Q}$ Flat-View Stretch+Curl, Blind Rings, Moving Anchors, Equipoise, Hankel, Seam Discriminant & Shear Bridge (`perspective`) + Sequential Unfolding (`reveal`):** Test whether Negative Rendition + Dispersed Whole already fixes a structure before adding topography (`--anti-topography`), evaluate exact $\mathbb{Z}/\mathbb{Q}$ geometry parameters, or unfold payloads sequentially via `reveal`.
+10. **Multi-Eye Sightline QEC & Spectral/Calibration Engines:** Repair single broken cameras via $s_{ijk} = 0$, compute monic Jacobi bond-flux chains, check normalized shunts $N_d$, and audit `EM` / Schur boundaries.
+    - `python3 -B PRCT_TOOL_a1.py vision --x 27 --y -5 --fault-cam 2 --fault-delta 5/3`
+    - `python3 -B PRCT_TOOL_a1.py engines --flux --seked --extension --calibrate`
+11. **Anti-Topography Gate, Exact $\mathbb{Z}/\mathbb{Q}$ Flat-View Stretch+Curl, Blind Rings, Moving Anchors, Equipoise, Hankel, Seam Discriminant & Shear Bridge (`perspective`) + Sequential Unfolding (`reveal`):** Test whether Negative Rendition + Dispersed Whole already fixes a structure before adding topography (`--anti-topography`), or evaluate user-supplied Jacobians $J$, 3-landmark blind rings, moving-anchor velocity tables, rational roots, real/conjugate weighted atoms, Thiele–Seam–Hankel discriminants, or pointwise shear bridges directly in exact $\mathbb{Z}/\mathbb{Q}$ — append `--summary` to any command for a concise terminal verdict, or import cleanly via `import relative_perspectives as rp`.
     - `python3 -B PRCT_TOOL_a1.py perspective --anti-topography --summary`
     - `python3 -B PRCT_TOOL_a1.py perspective --stretch-j '[["3/5","-4/5"],["4/5","3/5"]]' --seam-center 3 --seam-g 2,0,-2 --shear-bridge 6:2:1 --summary`
+    - `python3 -B PRCT_TOOL_a1.py perspective --stretch-j '[[2,0],[0,"1/2"]]' --blind-ring '[[5,0],[0,5],[-5,0]]' --observer '[3,4]' --equipoise-roots '-3,-1,0,2,5' --hankel-atoms '0,10' --hankel-conj '[[5,6,1]]' --summary`
     - `python3 -B PRCT_TOOL_a1.py reveal --purify-contacts --horizon-decimation --harmonic-perspectives --summary`
+    - `python3 -B PRCT_TOOL_a1.py reveal data.json --summary`
     - `python3 -B PRCT_TOOL_a1.py cowork data.csv --target outcome --summary`
 
 ### Complete CLI Reference (`26` Commands, All Supporting `--summary`)
@@ -736,4 +741,4 @@ flowchart TD
 - **Faces III–IV (Networks, Geometry, Timing, Sightlines & Calibration):** `analyze-residuals <DATA>`, `holonomy-mesh`, `perspective`, `cyclotomic-shear`, `timing-jitter`, `postlinear` (alias `nonlinear`), `vision`, `engines` (aliases `disk-engines`, `hunt`)
 
 ### Runtime Verification & Scope Boundary
-`python3 -B -O -m relative_perspectives self-test --summary` (or `python3 -B PRCT_TOOL_a1.py self-test --summary` or `import relative_perspectives as rp; rp.verify_all()`) runs **`74` independent suites (`17,204+` checks)** using non-strippable `require()` checks — passing identically under `python3 -B` and `python3 -B -O` with zero external libraries. Empirical floating-point benchmarks live outside the exact $\mathbb{Z}/\mathbb{Q}$ core with explicit numerical precision budgets.
+`python3 -B -O -m relative_perspectives self-test --summary` (or `python3 -B PRCT_TOOL_a1.py self-test --summary` or `import relative_perspectives as rp; rp.verify_all()`) runs **`74` suites (`40,935` checks)** using non-strippable `require()` checks — passing identically under `python3 -B` and `python3 -B -O` with zero external libraries. Empirical floating-point benchmarks live outside the exact $\mathbb{Z}/\mathbb{Q}$ core with explicit numerical precision budgets.
