@@ -1,3 +1,4 @@
+"""Face II — Hamming/Golay/8-4-4 codes, 256/4096 routers, horizon decimation, Collatz operator dissolution, and Egyptian exact algebra."""
 from __future__ import annotations
 
 import argparse
@@ -16,8 +17,6 @@ import random
 import re
 import sys
 from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
-
-"""Face II — Hamming/Golay/8-4-4 codes, 256/4096 routers, horizon decimation, Collatz operator dissolution, and Egyptian exact algebra."""
 
 from ._core import *
 from ._core import (
@@ -4408,8 +4407,19 @@ def audit_dynamic_horizon_binary_carry_and_coupled_tower(
                 tower_ok = False
             tower_steps += 1
         cur_y = blk["yp"]
-    # Failing twin: corrupting dr_W by +1 breaks integer carry-coboundary identity!
-    tower_fail_twin = (Fraction(3 * (1) - 4 * 0, 12) not in (-1, 0, 1))
+    # Failing twin: the same identity with the remainder difference dr_W moved by +1, at a computed step of the
+    # tower (W = 2^S, M = 3^K from the first block of 27), must stop holding.
+    blk0 = _odd_block_step(27, q=1)
+    W0, M0 = 1 << (blk0["a"] + blk0["e"]), 3 ** blk0["a"]
+    xt, yt = 27, blk0["yp"] + 10
+    dr_W0 = ((xt + yt) % W0) - (xt % W0) - (yt % W0)
+    dr_M0 = ((xt + yt) % M0) - (xt % M0) - (yt % M0)
+    k_W0 = (xt + yt) // W0 - (xt // W0) - (yt // W0)
+    k_M0 = (xt + yt) // M0 - (xt // M0) - (yt // M0)
+    tower_fail_twin = (
+        Fraction(M0 * dr_W0 - W0 * dr_M0, W0 * M0) == (k_M0 - k_W0)
+        and Fraction(M0 * (dr_W0 + 1) - W0 * dr_M0, W0 * M0) != (k_M0 - k_W0)
+    )
 
     # 4. Safeguard #17 (No Forced Midpoint Symmetrization) + Mersenne-63 anti-cleaving
     mid_zero_only_endpoints = all(
@@ -4417,12 +4427,13 @@ def audit_dynamic_horizon_binary_carry_and_coupled_tower(
         for q in (1, 3, 5, 7)
         for c in (Fraction(0), Fraction(q, 2), Fraction(q), Fraction(q, 4))
     )
-    midpoint_bias_q1 = Fraction(Fraction(1, 2) * (1 - Fraction(1, 2)), 4)  # wait: c*(q-c)/4 at c=q/2 is q^2/16, wait:
-    # Let's check exact affine offsets for y = x + c on 3x + q vs x/2:
-    # Even: y' = (x/2) + c = y/2 + c/2 -> eps_even(c) = c/2.
-    # Odd:  y' = (3x+q)/2 + c = (3(y-c)+q)/2 + c = (3y + q - c)/2 -> eps_odd(c) = (q - c)/2.
-    # Product eps_odd(c) * eps_even(c) = c * (q - c) / 4! At c = q/2, product = q^2 / 16 != 0, and eps_even(q/2) = q/4!
-    eps_mid_even_q1 = Fraction(1, 4)
+    # Exact affine offsets of y = x + c on the two branches: even, y' = x/2 + c = y/2 + c/2, so eps_even(c) = c/2;
+    # odd, y' = (3x + q)/2 + c = (3y + q - c)/2, so eps_odd(c) = (q - c)/2. Their product c(q - c)/4 vanishes only
+    # at the endpoints; at the midpoint c = q/2 the even branch is displaced by q/4. Computed at q = 1, x = 0:
+    def _eps_even(c_off: Fraction, x_at: Fraction = Fraction(0)) -> Fraction:
+        return (x_at / 2 + c_off) - (x_at + c_off) / 2
+
+    eps_mid_even_q1 = _eps_even(Fraction(1, 2))
     mersenne63 = _odd_block_step(63, q=1)
     mersenne63_indivisible = (mersenne63["a"] == 6 and mersenne63["o"] == 1 and mersenne63["N"] == 729)
     flip_100pct = (flip_pm2_total > 0) and (flip_pm2_hits == flip_pm2_total)
@@ -4525,15 +4536,50 @@ def dissolve_collatz_operators(modulus: int = 24, q_values: Sequence[int] = (1, 
     if not qs:
         raise PRCTInputError("q_values must not be empty")
 
-    # Exact polynomial verification over Z[x, q]: represent a*x + b*q + c as (coeff_x, coeff_q, const).
-    # lhs = 3*(-1 - x) + q = (-3)*x + (1)*q + (-3)
-    # rhs = -1 - (3*x + q) = (-3)*x + (-1)*q + (-1)
-    # diff = lhs - rhs = 0*x + 2*q - 2 == 2*(q - 1) identically in x and q!
-    lhs_poly = (-3, 1, -3)
-    rhs_poly = (-3, -1, -1)
+    # Exact polynomial computation over Z[x, q]: a*x + b*q + c is the triple (a, b, c), and the two operators act
+    # on triples, so both sides are computed from NOT and the odd step, not written out by hand.
+    def _not(p: tuple[int, int, int]) -> tuple[int, int, int]:  # NOT(p) = -1 - p
+        return (-p[0], -p[1], -1 - p[2])
+
+    def _odd(p: tuple[int, int, int]) -> tuple[int, int, int]:  # 3*p + q
+        return (3 * p[0], 3 * p[1] + 1, 3 * p[2])
+
+    x_poly = (1, 0, 0)
+    lhs_poly = _odd(_not(x_poly))       # 3*NOT(x) + q
+    rhs_poly = _not(_odd(x_poly))       # NOT(3x + q)
     diff_poly = tuple(lhs_poly[i] - rhs_poly[i] for i in range(3))
-    expected_poly = (0, 2, -2)
+    expected_poly = (0, 2, -2)          # 2*(q - 1): no x term, so the defect is the same for every x
     symbolic_identity_exact = (diff_poly == expected_poly)
+
+    # The correlary (operator '-'): F_{3,1}(-x) = -F_{3,-1}(x), so the cycles of 3x+1 on the negatives are the
+    # negated cycles of 3x-1 on the positives. Each cycle is named by its member nearest zero, for every start up to 2000 in size.
+    def _cycle_minima(q_odd: int, starts: Iterable[int]) -> set[int]:
+        found: set[int] = set()
+        for s in starts:
+            seen: dict[int, int] = {}
+            cur = s
+            while cur not in seen:
+                seen[cur] = len(seen)
+                cur = cur // 2 if cur % 2 == 0 else 3 * cur + q_odd
+            first = seen[cur]
+            found.add(min((v for v, i in seen.items() if i >= first), key=abs))  # the member nearest zero
+        return found
+
+    minima_3x_minus_1 = _cycle_minima(-1, range(1, 2001))
+    minima_3x_plus_1_negatives = _cycle_minima(1, range(-2000, 0))
+    correlary_cycles_exact = minima_3x_minus_1 == {1, 5, 17} and minima_3x_plus_1_negatives == {-1, -5, -17}
+
+    # The ledger mu*v = C with mu = 2^L - 3^k (operators *, / and + in place): the cycle of 3x+5 through 19 has
+    # k = 3 odd steps and L = 5 halvings, so mu = 2^5 - 3^3 = 5 = q and v = C / mu = 19.
+    w_l, m_k, c_acc, cur19 = 1, 1, 0, 19
+    while True:
+        if cur19 % 2 == 0:
+            w_l, cur19 = 2 * w_l, cur19 // 2
+        else:
+            w_l, m_k, c_acc, cur19 = 2 * w_l, 3 * m_k, 3 * c_acc + 5 * w_l, (3 * cur19 + 5) // 2
+        if cur19 == 19:
+            break
+    ledger_19_exact = w_l == 2 ** 5 and m_k == 3 ** 3 and w_l - m_k == 5 and c_acc == (w_l - m_k) * 19
 
     # Also test modular behavior NOT_m(x) = (-1 - x) mod m vs bitwise (~x & mask)
     bitwise_matches_mod = all(mod_not_field(x, m) == ((m - 1) ^ x) for x in range(m))
@@ -4558,16 +4604,17 @@ def dissolve_collatz_operators(modulus: int = 24, q_values: Sequence[int] = (1, 
             "mod_exact": mod_exact,
         })
 
-    # Verify CT & D1..D6 operator registry (matching COLLATZ_OPERATORS_DISSOLVED_a1.md)
+    # Each operator in its native place in the one relation 2^L v = 3^k v + C (Operators atlas OP_02..OP_09;
+    # docs/COLLATZ_OPERATORS_DISSOLVED.md).
     operator_placements = {
-        "*": {"role": "scale_branch", "dissolution": "3*x affine lift before carry"},
-        "/": {"role": "halving_valuation", "dissolution": "v2(x) shift without fractional ambiguity"},
-        "+": {"role": "affine_shift", "dissolution": "q=1 uniquely closes 3*NOT + q == NOT(3x+q)"},
-        "&": {"role": "parity_mask", "dissolution": "2-adic windowing only valid when m = 2^k"},
-        "^": {"role": "bitwise_complement", "dissolution": "equals NOT_m iff m = 2^k"},
-        "-": {"role": "reflection_complement", "dissolution": "NOT_m(x) = (-1 - x) mod m"},
-        "%": {"role": "quotient_residue_gate", "dissolution": "parity + mod-3 carry separation"},
-        "!": {"role": "context_inversion", "dissolution": "involution swapping even/odd placement"},
+        "*": {"atlas": "OP_04", "place": "the odd-step multiplier 3; M = 3^k is k odd steps"},
+        "/": {"atlas": "OP_05", "place": "the halving; W = 2^L is L halvings, floor quotient x // 2"},
+        "+": {"atlas": "OP_03", "place": "the offset q and the accumulated C; x + y = (x ^ y) + 2(x & y)"},
+        "&": {"atlas": "OP_06", "place": "the carry fiber 2(x & y) inside +; the bit overlap of the 2^e - 1 runs"},
+        "^": {"atlas": "OP_07", "place": "the carry-free sum x ^ y; equals NOT_m on residues only when m = 2^k"},
+        "-": {"atlas": "OP_02", "place": "the correlary negation x -> -x: F_{3,1}(-x) = -F_{3,-1}(x), coupling 3x+1 and 3x-1"},
+        "%": {"atlas": "OP_08", "place": "the residue class x mod 2^k (the block determinant); kernel = the winding x // 2^k"},
+        "!": {"atlas": "OP_09", "place": "the carrier-relative complement NOT(x) = -1 - x, the mod NOT field; commutes with the odd step iff q = 1"},
     }
     ledger_q1 = collatz_shortcut_ledger(27, q=1, max_steps=160)
     ledger_q3 = collatz_shortcut_ledger(7, q=3, max_steps=40)
@@ -4583,10 +4630,16 @@ def dissolve_collatz_operators(modulus: int = 24, q_values: Sequence[int] = (1, 
         "q_commutativity_checks": checks_q,
         "failing_twin_q3_breaks_commutativity": any(c["q"] == 3 and not c["commutes_on_z"] and c["commutator_residual"] == 4 for c in checks_q),
         "operator_placements": operator_placements,
+        "correlary_cycle_minima": {"3x-1 from 1..2000": sorted(minima_3x_minus_1), "3x+1 from -2000..-1": sorted(minima_3x_plus_1_negatives)},
+        "correlary_cycles_exact": correlary_cycles_exact,
+        "ledger_3x_plus_5_through_19": {"W": w_l, "M": m_k, "C": c_acc, "mu": w_l - m_k},
+        "ledger_19_mu_equals_q_exact": ledger_19_exact,
         "witness_q1_27_reached_one": ledger_q1["reached_one"],
         "witness_q3_7_steps": len(ledger_q3["steps"]),
         "all_exact": (
             symbolic_identity_exact
+            and correlary_cycles_exact
+            and ledger_19_exact
             and (bitwise_matches_mod == is_pow2_mod)
             and all(c["integer_exact"] and c["mod_exact"] for c in checks_q)
             and any(c["q"] == 1 and c["commutes_on_z"] for c in checks_q)

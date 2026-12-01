@@ -1,53 +1,68 @@
-# Modular-Complement Operator Placement in $3x + q$ (`collatz_operators_dissolved.py`)
+# Operators Dissolved in the `3x+q` Structure, and the mod NOT Field
 
-A Relative Perspectives application: the standard arithmetic and bitwise operators `+ - * / % & ^ !` are placed in their native algebraic roles inside a single relation, applying exact **negative rendition** (modular carrier-relative complement $C_m(x) = (-1 - x) \bmod m$) together with the **dispersed whole** (polynomial evaluation across all $x$ simultaneously).
+A PRCT application: the arithmetic and bitwise operators `+ − * / % & ^ !` are each shown in their **native place**
+inside the one Collatz-family relation, by exactly the PRCT discipline: **negative rendition** (the mod NOT, the
+carrier-relative complement) together with the **dispersed whole** (every `x` at once, and the positive ↔ negative
+correlary). No added topography; the positive structure is fixed by its negative rendition and the whole.
 
-Two standalone, zero-external-dependency paths execute every check identically under `python3 -B` and `python3 -B -O` (with `sympy` completely removed):
+Verifier: [`collatz_operators_dissolved.py`](../collatz_operators_dissolved.py), nine exact `Z/Q` checks with no
+floating point and no third-party package, each with a control that can fail
+(`python3 -B -O collatz_operators_dissolved.py`). The same computation is `relative_perspectives.discrete.dissolve_collatz_operators()`
+and suite `73` of the self-test. The operator numbers `OP_02` to `OP_09` are those of the author's Operators atlas.
 
-- Standalone CLI script: [`collatz_operators_dissolved.py`](../collatz_operators_dissolved.py) (`python3 -B -O collatz_operators_dissolved.py`)
-- Package & suite integration: `relative_perspectives.discrete.dissolve_collatz_operators()` and Suite `73` in [`relative_perspectives/verify.py`](../relative_perspectives/verify.py)
+## The one relation
 
----
+A `3x+q` shortcut orbit that returns carries the exact ledger `2^L · v = 3^k · v + C`, that is `μ·v = C` with
+`μ = 2^L − 3^k`, barycenter `v = C/μ`. Every operator is a part of this one relation, not a tool applied to it:
 
-## The Single Trajectory Relation
+| operator | atlas | native place in `3x+q` |
+|---|---|---|
+| `*` | OP_04 | the odd-step multiplier `3`; `M = 3^k` is `k` odd steps |
+| `/` | OP_05 | the halving; `W = 2^L` is `L` halvings, floor quotient `x//2` |
+| `+` | OP_03 | the offset `q` and the accumulated `C`; by the atlas bridge `x+y = (x⊕y) + 2(x&y)` (D1) |
+| `&` | OP_06 | the carry fiber `2(x&y)` in `+`; the bit overlap of the `2^e−1` runs |
+| `^` | OP_07 | the carry-free sum `x⊕y`; the literal bit pattern (`1, 101, 10001`), De Morgan dual of `&` |
+| `−` | OP_02 | the correlary negation `x↦−x`: `F₃,₁(−x) = −F₃,₋₁(x)` (couples `3x+1 ↔ 3x−1` across sign) (D5) |
+| `%` | OP_08 | the residue class `x mod 2^k` (the block determinant); kernel = the dropped winding `x//2^k` (D6) |
+| `!` | OP_09 | the carrier-relative complement `K∖H = NOT(x) = −1−x`; the **mod NOT field** (D3) |
 
-A $3x + q$ shortcut orbit returning after $k$ odd branches and $L$ halvings obeys the exact integer balance:
+The ledger with the operators in place (D2): the cycle of `3x+5` through `19` has `k = 3` odd steps and `L = 5`
+halvings, `W = 32`, `M = 27`, `C = 95`, so `32·19 = 27·19 + 95` and `μ = 2^5 − 3^3 = 5 = q`, giving `v = C/μ = 19`.
 
-$$2^L \cdot v = 3^k \cdot v + C \quad\Longleftrightarrow\quad \mu \cdot v = C \qquad (\mu := 2^L - 3^k),$$
+## The mod NOT field (`OP_08 %` + `OP_09 !`)
 
-with exact rational barycenter $v = C / \mu$. Each arithmetic or bitwise operator occupies a distinct structural role inside this identity:
+On `K = Z/mZ` (a field when `m` is prime), define the **carrier-relative complement**
 
-| Operator | Structural Role in $3x + q$ | Exact Mechanism |
-| :--- | :--- | :--- |
-| `*` | Odd-step scaling | Multiplies by $3$ prior to carry accumulation ($M = 3^k$ across $k$ odd branches). |
-| `/` | 2-adic halving reduction | Exact floor division $x // 2$ removing trailing zero valuations $W = 2^L$. |
-| `+` | Shift & accumulated remainder offset | Adds odd offset $q$ and carry accumulation $C$, related bitwise via $x + y = (x \oplus y) + 2(x \mathbin{\&} y)$. |
-| `&` | Binary carry overlap | Captures bit-carry intersections $2(x \mathbin{\&} y)$ and contiguous $2^e - 1$ runs. |
-| `^` | Carry-free bitwise sum | XOR remainder modulo $2$; matches modular complement $C_m(x)$ **if and only if** $m = 2^k$. |
-| `-` | Sign-mirror duality | Couples $3x + q$ and $3x - q$ across sign: $F_{3,q}(-x) = -F_{3,-q}(x)$. |
-| `%` | Modular residue projection | Isolates finite residue classes modulo $m$ ($x \bmod 2^k$ parity gating) whose kernel records integer wrap count. |
-| `!` | Carrier-relative complement | Maps $x \mapsto (-1 - x) \bmod m$ inside modulus $m$, swapping even and odd placement. |
+```
+NOT(x) = (m − 1) − x  ≡  −1 − x   (mod m).
+```
 
----
+It is an **involution** (`NOT∘NOT = id`, the OP_09 double complement, valid while the carrier `K` is fixed), it is
+exactly the **reflected remainder** `(m−1) − (n mod m)` of OP_08, and for odd `m` it has the single fixed point
+`(m−1)/2` (the scene centre) (D3). This is the negative-rendition field: the positive residue and its complement are
+one object.
 
-## The Modular Complement Field (`mod_not_field`)
+The bitwise complement inside a width, `(m − 1) ⊕ x`, is the same map **only when `m = 2^k`**; at `m = 24` the two
+differ. Keeping both explicit keeps bit-width masking apart from modular arithmetic.
 
-On $K = \mathbb{Z}/m\mathbb{Z}$, the carrier-relative complement is the exact involution:
+## The emergent uniqueness of `3x+1` (operator level)
 
-$$C_m(x) := (m - 1 - x) \bmod m \equiv (-1 - x) \pmod{m}.$$
+```
+3 · NOT(x) + q  =  NOT(3x + q)  +  2(q − 1).
+```
 
-- $C_m(C_m(x)) = x$ identically for every $x \in \mathbb{Z}/m\mathbb{Z}$.
-- Note the structural boundary separating base-$2$ bitwise complement from general modular complement: bitwise XOR `(~x) & (m - 1)` coincides with $C_m(x)$ **only when $m = 2^k$** (such as $m = 8$ or $m = 16$), and diverges on composite mixed-factor moduli such as $m = 24$ (since $24$ is not a power of two). Keeping both forms explicit prevents conflating bit-width masking with modular arithmetic.
+Computed over `Z[x, q]` from the two operators, the difference has no `x` term (D4). The odd step is
+**NOT-equivariant exactly at `q = 1`** (defect `0`); every other `q` leaves the defect `2(q−1)`, which is precisely the
+`+` operator's residue (OP_03): at `x = 7`, `q = 5` leaves `8` (D4b); `q = 3` leaves `4` (the control CT). So `3x+1`
+is the one system whose odd step commutes with the mod NOT, and its correlary carries its cycles cleanly: from every
+start up to `2000` in size, `3x−1` on the positives reaches the cycles through `1, 5, 17`, and `3x+1` on the
+negatives reaches the cycles through `−1, −5, −17`, the same cycles negated (D5b). For `q ≠ 1` the offset shows up as
+further cycles, which the relation `μ = 2^L − 3^k` selects (D2: `3x+5`, `2^5 − 3^3 = 5 = q`).
 
----
+*Open in the working notes:* the notes of 2026-11-26 read the cycle minima "as the repunit `11` in the situationally
+relative base `p = n−1`". As written every integer `n` is `11` in base `n − 1`, so the sentence does not yet select
+anything; the selection that is verified here is the ledger `μ = 2^L − 3^k`. What the repunit reading adds is kept as
+an open question, not as a result.
 
-## Uniqueness of $q = 1$ Under Complement Equivariance
-
-Applying the odd affine step $x \mapsto 3x + q$ around $C(x) = -1 - x$ over exact $\mathbb{Z}[x, q]$ yields the commutator identity:
-
-$$D_2(x, q) := \bigl(3 \cdot (-1 - x) + q\bigr) - \bigl(-1 - (3x + q)\bigr) = 2(q - 1).$$
-
-- Over $\mathbb{Z}$ and $\mathbb{Z}/m\mathbb{Z}$ ($m = 24$), the odd branch commutes with carrier complement **if and only if $q = 1$** ($D_2 = 0$).
-- Any non-unit odd offset $q \neq 1$ injects the nonzero residue defect $2(q - 1)$ (for example, $q = 3$ injects defect $+4$, failing twin verified alongside $q = 5$ injecting $+8$). That exact defect explains why sign-mirrored negative trajectories track cleanly in $3x + 1$ while $3x + q$ ($q \neq 1$) opens additional cycles tied to $\mu = 2^L - 3^k$ (such as $2^5 - 3^3 = 5$).
-
-*Scope Note:* This establishes exact algebraic operator placement and equivariance defects inside the $3x + q$ carrier relation; it is not a claim solving the classical Collatz stopping conjecture.
+*This is mechanism and placement, combined with the Operators atlas and the `3x+q` correlary; it is not a proof of the
+Collatz conjecture. The classical question remains open.*
