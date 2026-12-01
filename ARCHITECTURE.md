@@ -11,7 +11,7 @@ PRCT/
 ├── README.md                          # Accessible landing page & quickstart
 ├── ARCHITECTURE.md                    # This module & dataflow map
 ├── pyproject.toml                     # Zero-dependency packaging (`rp`, `prct` scripts)
-├── PRCT_TOOL_a1.py                    # ~130-line backward-compatible shim (all 91+ exports)
+├── PRCT_TOOL_a1.py                    # 155-line backward-compatible shim (the original's 91 names; 108 in all)
 ├── collatz_operators_dissolved.py     # Standalone zero-SymPy Collatz operator verifier
 ├── relative_perspectives/
 │   ├── __init__.py                    # Unified public API + 4-Face submodules + THE ONE
@@ -21,9 +21,9 @@ PRCT/
 │   ├── tables.py                      # Face I: relational scenes, excluded combinations, view-join repair, cleaves
 │   ├── geometry.py                    # Face III: flat-view stretch/curl, Hodge graphs, Jacobi-Thiele spectral poles
 │   ├── closure.py                     # Face IV: sequential defect composition, calibration duality, anti-topography gate
-│   ├── silicon.py                     # LLMs hardware & bounded-context engines built directly on Faces I–IV
+│   ├── silicon.py                     # number-format, storage & bounded-context engines built on Faces I–IV
 │   ├── one.py                         # Unified facade (`ObservationPacket`, `PRCTCarrier`, `PRCTSwissMultitool`, `PRCTWhole`, `analyze`, `showcase`)
-│   ├── verify.py                      # Non-strippable 74-suite verifier (17,204+ exact Z/Q checks under `-O`)
+│   ├── verify.py                      # Non-strippable 74-suite verifier (40,935 checks, identical under `-O`)
 │   └── cli.py                         # Unified 26-command CLI (`analyze`, `silicon`, `showcase` + all 23 legacy commands)
 ├── examples/
 │   └── the_one_walkthrough.py         # Runnable end-to-end showcase across all 8 unified modalities
@@ -56,7 +56,7 @@ Four persistence states track whether a split closes cleanly:
 | `Persistence.CLOSED` | Remainder resolves completely to zero residual defect. | Lock invariant and emit exact certificate. |
 | `Persistence.REPAIRABLE` | Fault lies strictly inside unique decoding / minimal-cut radius. | Reconstruct exact state with zero $L^2$ smear. |
 | `Persistence.DISPLACEABLE` | Single view has a blind ideal or carrier cliff, resolvable via a transverse pass. | Cross-recruit orthogonal view (`Wind13`, sheared base, alternate tree). |
-| `Persistence.INCOMPATIBLE` | Left-null or parity obstruction fails compatibility check (`rref` certificate / >2 nibble errors). | Reject cleanly with minimal failing witness; never silently approximate. |
+| `Persistence.INCOMPATIBLE` | Left-null or parity obstruction fails compatibility check (`rref` certificate, or a nibble pattern the RS decoder flags). | Reject with the minimal failing witness. (Beyond a code's radius some errors decode to another codeword; no decoder can flag those.) |
 
 ### 2. Four Self-Reproducing Mathematical Faces
 
@@ -87,12 +87,12 @@ Built directly on top of Faces I–IV using integer/`Fraction` exact arithmetic:
 
 | Engine | Core Structural Principle | Measured Advantage / Separation |
 | :--- | :--- | :--- |
-| **`audit_carrier_bias` & `Wind13Codec`** | Separates ordered IEEE BF16 exponents from unweighted Hamming weight snaps. | `340282366920938463463374607431768211455x` Hamming cliff spike across `0x7F -> 0x80` reduced to bounded `<= 1/17` relative error on `Wind13` exponent-preserving lattice. |
-| **`GF16ZeroByteECC`** | Reed–Solomon `RS(15, 11)` over $\mathrm{GF}(16)$ packed into unused exponent padding nibbles. | `0`-byte RAM overhead; exhaustively corrects all `15` single-nibble + all `105` double-nibble errors, while cleanly flagging 3-nibble overloads as `UNCORRECTABLE`. |
+| **`audit_carrier_bias` & `Wind13Codec`** | Keeps an unordered parity carrier (`[7,4,3]` nearest-codeword snapping) off an ordered magnitude carrier (BF16). | Snapping a BF16 high byte (sign and exponent bits) moves the value by a relative `2^128 - 1` at worst on the sample; the exponent-preserving `Wind13` lattice stays within `1/17`. |
+| **`GF16ZeroByteECC`** | Reed–Solomon `RS(15, 11)` over $\mathrm{GF}(16)$, distance `5`. | Corrects all `225` single-nibble and all `23,625` double-nibble errors (exhaustive, suite 69); beyond that most triple errors are flagged and about `29%` decode to another codeword. Storing the parity in unused exponent bits (no extra bytes) is the author's layout note; this module does not implement it. |
 | **`GapNotSpaceCodec`** | Encodes strictly increasing integer offsets as consecutive gaps $y_{i+1} - y_i - 1 \ge 0$. | Exact anchor + excluded-void bookkeeping; catches unsorted/duplicate failing twins at encode time. |
-| **`ExactDotF40`** | Exact rational carry-save dot product paired with signed tail trit $t \in \{-1, 0, +1\}$. | Preserves exact sign across fixed-point truncation seams; provides sound certified early-exit pruning against residual envelopes. |
-| **`MersenneTessLocalizer`** | Associative tree hashing modulo $M_{61} = 2^{61} - 1$. | Order-preserving associative splits pinpoint exact corrupted byte coordinates across multi-byte streams (`tamper_indices`). |
-| **`BoundedContextEngine`** | Unites Faces I–IV in one finite-context attention pipeline. | (I) Ambient-mode contrast lifts `0 -> 2` needle separation past attention hubs (`contrast_hub_score=0`); (II) `1.000x` lossless KV paging via `EpochInverse`; (III) `WAY`-RoPE parity chirality `chi` separates mirrored query/key phase (`14` vs `48` twin); (IV) Exact rational mean-shift eviction $D_j = \frac{b_j}{B - b_j}(\mu - V_j)$ identifies redundant slots while preserving rare tokens. |
+| **`ExactDotF40`** | Exact rational dot product paired with signed tail trit $t \in \{-1, 0, +1\}$. | Preserves exact sign across fixed-point truncation seams; provides sound certified early-exit pruning against residual envelopes. |
+| **`MersenneTessLocalizer`** | Associative polynomial hashing modulo $M_{61} = 2^{61} - 1$. | Given the clean copy, range bisection returns the changed byte positions (`tamper_indices`); a hash collision (about `len/2^61` per comparison) could hide one. |
+| **`BoundedContextEngine`** | Four hand-chosen illustrations, one per Face, of a finite-context attention pipeline (not benchmarks). | (I) Ambient-mode contrast lifts `0 -> 2` needle separation past attention hubs (`contrast_hub_score=0`); (II) `1.000x` lossless KV paging via `EpochInverse`; (III) `WAY`-RoPE parity chirality `chi` separates mirrored query/key phase (`14` vs `48` twin); (IV) Exact rational mean-shift eviction $D_j = \frac{b_j}{B - b_j}(\mu - V_j)$ identifies redundant slots while preserving rare tokens. |
 
 ---
 
