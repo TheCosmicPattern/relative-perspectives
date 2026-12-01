@@ -1,0 +1,38 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.12", "3.x"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: The 74 suites, each check non-strippable, with assertions stripped
+        run: python3 -B -O -m relative_perspectives self-test --summary
+      - name: The same through the original entry point
+        run: python3 -B PRCT_TOOL_a1.py self-test --summary
+      - name: Unit tests
+        run: python3 -B -O -m unittest discover -s tests -v
+      - name: The Collatz operator verifier, no third-party package
+        run: python3 -B -O collatz_operators_dissolved.py
+      - name: The walkthrough runs
+        run: python3 -B -O examples/the_one_walkthrough.py
+      - name: No compiled file is tracked
+        run: |
+          set -e
+          bad=$(git ls-files | grep -E '(\.pyc|__pycache__)' || true)
+          if [ -n "$bad" ]; then echo "compiled files must not be tracked: $bad"; exit 1; fi
+          echo "clean"
