@@ -1,4 +1,4 @@
-# Relative Perspectives (`THE ONE`)
+# Relative Perspectives
 
 **A zero-dependency Python 3.9+ standard-library toolkit unifying four exact $\mathbb{Z}/\mathbb{Q}$ mathematical Faces with a set of number-format, storage and bounded-context engines in a single composable system.**
 
